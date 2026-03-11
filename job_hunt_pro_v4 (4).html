@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Hunt Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f3ee;--surface:#fff;--surface2:#f0ede6;--border:#e2ddd4;--border2:#ccc7bc;
+  --text:#1a1814;--muted:#8a8278;--muted2:#6b6560;
+  --accent:#c84b2f;--accent2:#2563eb;
+  --green:#1a7a4a;--green-bg:#ecfdf5;
+  --orange:#b45309;--orange-bg:#fffbeb;
+  --purple:#6d28d9;--purple-bg:#f5f3ff;
+  --inbound:#0e7490;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.05);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;font-size:14px;line-height:1.5;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:var(--text);color:#f5f3ee;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sidebar-logo h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.5px;line-height:1.2;}
+.sidebar-logo p{font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+
+/* Sync status pill */
+.sync-pill{margin:10px 16px 0;padding:7px 10px;border-radius:8px;font-size:11px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px;cursor:pointer;transition:.15s;}
+.sync-pill.ok{background:rgba(26,122,74,.25);color:#6ee7b7;}
+.sync-pill.err{background:rgba(200,75,47,.2);color:#fca5a5;}
+.sync-pill.loading{background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);}
+.sync-pill.local{background:rgba(180,83,9,.2);color:#fcd34d;}
+.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sync-dot.green{background:#34d399;}
+.sync-dot.red{background:#f87171;}
+.sync-dot.yellow{background:#fcd34d;}
+.sync-dot.pulse{animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.sidebar-section{padding:14px 16px 8px;}
+.section-head{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);font-family:'JetBrains Mono',monospace;margin-bottom:8px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;font-size:13px;color:rgba(255,255,255,.65);cursor:pointer;transition:.15s;margin-bottom:2px;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;font-weight:700;}
+.nav-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(255,255,255,.1);padding:1px 7px;border-radius:10px;color:#fff;}
+.nav-item.active .nav-badge{background:var(--accent);}
+
+.sidebar-actions{padding:14px 16px;margin-top:auto;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:8px;}
+.btn-add-main{width:100%;background:var(--accent);color:#fff;border:none;padding:10px;border-radius:8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-add-main:hover{background:#b03f25;transform:translateY(-1px);box-shadow:0 4px 16px rgba(200,75,47,.35);}
+.btn-sheet{width:100%;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);padding:9px;border-radius:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-sheet:hover{background:rgba(255,255,255,.12);color:#fff;}
+
+/* MAIN */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;box-shadow:var(--shadow);}
+.search-wrap{position:relative;flex:1;max-width:340px;}
+.search-wrap .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px 9px 32px;font-family:'Lato',sans-serif;font-size:13px;color:var(--text);outline:none;transition:.15s;}
+.search-input:focus{border-color:var(--accent2);background:#fff;}
+.search-input::placeholder{color:var(--muted);}
+.view-toggle{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:4px;}
+.view-btn{padding:6px 12px;border-radius:6px;border:none;background:none;font-size:13px;cursor:pointer;color:var(--muted);font-family:'Lato',sans-serif;transition:.15s;}
+.view-btn.active{background:#fff;color:var(--text);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.topbar-actions{margin-left:auto;display:flex;gap:8px;}
+
+/* Export btn */
+.btn-export{padding:8px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;color:var(--text);transition:.15s;display:flex;align-items:center;gap:5px;}
+.btn-export:hover{background:var(--surface2);border-color:var(--border2);}
+.btn-export.green{border-color:#34d399;color:var(--green);}
+.btn-export.green:hover{background:var(--green-bg);}
+
+/* CONTENT */
+.content{padding:22px 28px;flex:1;}
+
+/* SUMMARY STRIP */
+.summary-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px;}
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;border-top:3px solid transparent;}
+.summary-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg);}
+.summary-card.active-filter{border-top-color:var(--accent);}
+.summary-card .num{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1;margin-bottom:4px;}
+.summary-card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-family:'JetBrains Mono',monospace;}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface2);border-bottom:2px solid var(--border);}
+th{padding:10px 13px;text-align:left;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:500;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:#faf9f6;}
+tbody tr:last-child{border-bottom:none;}
+td{padding:10px 13px;vertical-align:middle;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+.badge-applied{background:var(--blue-bg,#eff6ff);color:var(--accent2);}
+.badge-followup{background:var(--orange-bg);color:var(--orange);}
+.badge-interview{background:var(--green-bg);color:var(--green);}
+.badge-offered{background:#fffbeb;color:#d97706;}
+.badge-rejected{background:#fef2f2;color:#dc2626;}
+.badge-ghosted{background:#f9fafb;color:#6b7280;}
+.src-referral{background:var(--purple-bg);color:var(--purple);}
+.src-cold{background:var(--orange-bg);color:var(--orange);}
+.src-inbound{background:#ecfeff;color:var(--inbound);}
+.src-portal{background:#eff6ff;color:var(--accent2);}
+.source-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.company-cell .company-name{font-weight:700;font-size:13px;}
+.company-cell .company-role{font-size:11px;color:var(--muted);margin-top:1px;}
+.followup-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.dot-yes{background:var(--green);}
+.dot-no{background:var(--border2);}
+.icon-btn{background:none;border:1px solid var(--border);padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px;transition:.15s;}
+.icon-btn:hover{background:var(--surface2);}
+.icon-btn.del:hover{background:#fef2f2;border-color:#fca5a5;}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+.entry-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;border-left:4px solid transparent;}
+.entry-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.entry-card.status-applied{border-left-color:var(--accent2);}
+.entry-card.status-followup{border-left-color:var(--orange);}
+.entry-card.status-interview{border-left-color:var(--green);}
+.entry-card.status-offered{border-left-color:#f59e0b;}
+.entry-card.status-rejected{border-left-color:#dc2626;}
+.entry-card.status-ghosted{border-left-color:#9ca3af;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.card-company-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;}
+.card-role{font-size:12px;color:var(--muted);margin-top:2px;}
+.card-badges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.card-info-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.card-info-item{display:flex;align-items:center;gap:6px;font-size:12px;}
+.card-info-item .icon{font-size:12px;}
+.card-footer-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+.card-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
+.card-actions{display:flex;gap:4px;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:14px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-header{padding:22px 26px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1;}
+.modal-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;}
+.close-btn{background:var(--surface2);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.close-btn:hover{background:var(--border2);}
+.modal-body{padding:20px 26px;display:flex;flex-direction:column;gap:18px;}
+.section-label{font-size:11px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;font-weight:500;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:700;color:var(--muted2);}
+.form-group input,.form-group select,.form-group textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-family:'Lato',sans-serif;font-size:13px;color:var(--text);outline:none;transition:.15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent2);background:#fff;}
+.form-group textarea{min-height:70px;resize:vertical;}
+.source-pills,.status-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.source-pill,.status-pill{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;font-family:'Lato',sans-serif;}
+.source-pill:hover,.status-pill:hover{border-color:var(--border2);background:var(--surface2);}
+.sel-referral{background:var(--purple-bg);border-color:var(--purple);color:var(--purple);}
+.sel-cold{background:var(--orange-bg);border-color:var(--orange);color:var(--orange);}
+.sel-inbound{background:#ecfeff;border-color:var(--inbound);color:var(--inbound);}
+.sel-portal{background:#eff6ff;border-color:var(--accent2);color:var(--accent2);}
+.sel-applied{background:#eff6ff;border-color:var(--accent2);color:var(--accent2);}
+.sel-followup{background:var(--orange-bg);border-color:var(--orange);color:var(--orange);}
+.sel-interview{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+.sel-offered{background:#fffbeb;border-color:#d97706;color:#d97706;}
+.sel-rejected{background:#fef2f2;border-color:#dc2626;color:#dc2626;}
+.sel-ghosted{background:#f9fafb;border-color:#6b7280;color:#6b7280;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:8px;padding:10px 13px;cursor:pointer;}
+.toggle{width:38px;height:21px;border-radius:11px;background:var(--border2);border:none;position:relative;cursor:pointer;transition:.2s;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;}
+.toggle.on{background:var(--green);}
+.toggle.on::after{left:20px;}
+.toggle-label-text{font-size:13px;font-weight:700;}
+.toggle-sub{font-size:11px;color:var(--muted);}
+.modal-footer{padding:0 26px 22px;display:flex;gap:10px;justify-content:flex-end;}
+.btn-cancel{background:var(--surface2);border:1px solid var(--border);color:var(--muted2);padding:10px 20px;border-radius:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:14px;cursor:pointer;}
+.btn-cancel:hover{border-color:var(--border2);}
+.btn-save{background:var(--accent);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;}
+.btn-save:hover{background:#b03f25;box-shadow:0 4px 14px rgba(200,75,47,.3);}
+.btn-sm{padding:8px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'Lato',sans-serif;transition:.15s;white-space:nowrap;}
+.btn-primary{background:var(--accent2);color:#fff;}
+.btn-ghost{background:var(--border);color:var(--muted2);}
+
+/* Config modal */
+.config-block{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.config-block h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;margin-bottom:8px;}
+.config-block p{font-size:13px;color:var(--muted2);line-height:1.6;margin-bottom:10px;}
+.config-block code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;margin-right:6px;flex-shrink:0;}
+
+/* Detail modal */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.detail-item{background:var(--surface2);border-radius:8px;padding:11px 13px;}
+.detail-item .dl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.detail-item .dv{font-size:13px;font-weight:700;color:var(--text);}
+.detail-item .dv a{color:var(--accent2);text-decoration:none;}
+.detail-item.full{grid-column:1/-1;}
+
+/* Outreach toggle btn */
+.outreach-btn{border:none;background:none;cursor:pointer;font-size:19px;padding:3px;border-radius:5px;transition:all .1s;}
+.outreach-btn.off{filter:grayscale(1) opacity(.3);}
+.outreach-btn:hover{transform:scale(1.2);}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;transform:translateY(16px);opacity:0;transition:all .25s;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .icon{font-size:40px;margin-bottom:12px;}
+.empty-state h3{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;color:var(--muted2);margin-bottom:6px;}
+
+.hidden{display:none!important;}
+
+/* Saving indicator */
+.saving-ring{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .summary-strip{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Job Hunt<br>Pro</h1>
+    <p>Track. Follow. Land.</p>
+  </div>
+
+  <!-- Sync status -->
+  <div class="sync-pill local" id="sync-pill" onclick="openConfig()">
+    <div class="sync-dot yellow" id="sync-dot"></div>
+    <span id="sync-label">Local Mode — Setup Sheets</span>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="section-head">Job Tracker</div>
+    <div class="nav-item active" id="nav-tracker" onclick="switchTab('tracker',this)">
+      <div class="dot" style="background:#2563eb"></div> All Jobs
+      <span class="nav-badge" id="sc-all">0</span>
+    </div>
+    <div class="nav-item" id="nav-applied" onclick="switchTab('tracker',this);setSideFilter('applied')">
+      <div class="dot" style="background:#2563eb"></div> Applied
+      <span class="nav-badge" id="sc-applied">0</span>
+    </div>
+    <div class="nav-item" id="nav-followup" onclick="switchTab('tracker',this);setSideFilter('followup')">
+      <div class="dot" style="background:#b45309"></div> Follow-Up
+      <span class="nav-badge" id="sc-followup">0</span>
+    </div>
+    <div class="nav-item" id="nav-interview" onclick="switchTab('tracker',this);setSideFilter('interview')">
+      <div class="dot" style="background:#1a7a4a"></div> Interview
+      <span class="nav-badge" id="sc-interview">0</span>
+    </div>
+    <div class="nav-item" id="nav-offered" onclick="switchTab('tracker',this);setSideFilter('offered')">
+      <div class="dot" style="background:#d97706"></div> Offered
+      <span class="nav-badge" id="sc-offered">0</span>
+    </div>
+    <div class="nav-item" id="nav-rejected" onclick="switchTab('tracker',this);setSideFilter('rejected')">
+      <div class="dot" style="background:#dc2626"></div> Rejected
+      <span class="nav-badge" id="sc-rejected">0</span>
+    </div>
+    <div class="nav-item" id="nav-ghosted" onclick="switchTab('tracker',this);setSideFilter('ghosted')">
+      <div class="dot" style="background:#9ca3af"></div> Ghosted
+      <span class="nav-badge" id="sc-ghosted">0</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section" style="border-top:1px solid rgba(255,255,255,.06);padding-top:14px;">
+    <div class="section-head">Company Lists</div>
+    <div class="nav-item" id="nav-800" onclick="switchTab('companies',this)">
+      <div class="dot" style="background:#c84b2f"></div> 800 IT Companies
+      <span class="nav-badge">800</span>
+    </div>
+    <div class="nav-item" id="nav-startups" onclick="switchTab('startups',this)">
+      <div class="dot" style="background:#059669"></div> Mid-size &amp; Startups
+      <span class="nav-badge" id="sc-startups">440+</span>
+    </div>
+  </div>
+
+  <div class="sidebar-actions">
+    <button class="btn-add-main" onclick="openAdd()">＋ Add Company</button>
+    <button class="btn-sheet" onclick="openConfig()">⚙️ Google Sheets Setup</button>
+    <button class="btn-sheet" onclick="exportAll()">⬇️ Export Excel / CSV</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="search-wrap">
+      <span class="ico">🔍</span>
+      <input class="search-input" type="text" placeholder="Search company, role, location..." oninput="onSearch(this.value)" id="search-inp">
+    </div>
+    <div class="view-toggle" id="view-toggle-wrap">
+      <button class="view-btn active" id="vb-table" onclick="setView('table')">☰ Table</button>
+      <button class="view-btn" id="vb-card" onclick="setView('card')">⊞ Cards</button>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-export green" onclick="exportAll()" title="Export to Excel/CSV">⬇️ Export</button>
+      <button class="btn-sm btn-primary" onclick="openAdd()">＋ Add</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- TRACKER VIEW -->
+    <div id="tracker-view">
+      <div class="summary-strip">
+        <div class="summary-card active-filter" onclick="setSideFilter('all')">
+          <div class="num" id="sm-total">0</div><div class="lbl">Total</div>
+        </div>
+        <div class="summary-card" onclick="setSideFilter('applied')">
+          <div class="num" style="color:var(--accent2)" id="sm-applied">0</div><div class="lbl">Applied</div>
+        </div>
+        <div class="summary-card" onclick="setSideFilter('followup')">
+          <div class="num" style="color:var(--orange)" id="sm-followup">0</div><div class="lbl">Follow-Up</div>
+        </div>
+        <div class="summary-card" onclick="setSideFilter('interview')">
+          <div class="num" style="color:var(--green)" id="sm-interview">0</div><div class="lbl">Interview</div>
+        </div>
+        <div class="summary-card" onclick="setSideFilter('offered')">
+          <div class="num" style="color:#f59e0b" id="sm-offered">0</div><div class="lbl">Offered</div>
+        </div>
+        <div class="summary-card" onclick="setSideFilter('ghosted')">
+          <div class="num" style="color:#9ca3af" id="sm-ghosted">0</div><div class="lbl">Ghosted</div>
+        </div>
+      </div>
+      <div id="view-table">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Company / Role</th><th>Source</th><th>Status</th>
+              <th>HR Contact</th><th>Location</th><th>Notice</th>
+              <th>Applied On</th><th>Follow-up</th><th>Interview</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+          <div id="table-empty" class="empty-state hidden">
+            <div class="icon">📋</div><h3>No entries found</h3><p>Add a company or adjust filters</p>
+          </div>
+        </div>
+      </div>
+      <div id="view-card" class="hidden">
+        <div class="cards-grid" id="cards-grid"></div>
+        <div id="cards-empty" class="empty-state hidden">
+          <div class="icon">🎯</div><h3>No entries yet</h3><p>Start adding companies you want to target</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 800 COMPANIES VIEW -->
+    <div id="companies-view" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px">📋 800 Pune IT Companies</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace">Track cold mail · LinkedIn · Referral · Feedback</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="cl-search" type="text" placeholder="🔍 Search..." oninput="renderList('cl')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Lato',sans-serif;outline:none;width:180px">
+          <select id="cl-tier" onchange="renderList('cl')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Lato',sans-serif;outline:none;cursor:pointer">
+            <option value="0">All Tiers</option>
+            <option value="1">Tier 1 — Global Giants (1-100)</option>
+            <option value="2">Tier 2 — Large IT Services (101-200)</option>
+            <option value="3">Tier 3 — ERP / Analytics / Health (201-300)</option>
+            <option value="4">Tier 4 — BFSI (301-400)</option>
+            <option value="5">Tier 5 — E-commerce / Logistics (401-500)</option>
+            <option value="6">Tier 6 — Fintech / HR / EdTech (501-600)</option>
+            <option value="7">Tier 7 — Cyber / Cloud / DevOps (601-700)</option>
+            <option value="8">Tier 8 — SaaS / Testing / CRM (701-800)</option>
+          </select>
+          <select id="cl-contacted" onchange="renderList('cl')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Lato',sans-serif;outline:none;cursor:pointer">
+            <option value="all">All</option>
+            <option value="cold">✉️ Cold Mailed</option>
+            <option value="linkedin">💼 LinkedIn</option>
+            <option value="referral">👥 Referral</option>
+            <option value="feedback">💬 Feedback</option>
+            <option value="any">🟢 Any Contact</option>
+            <option value="none">⬜ Not Contacted</option>
+          </select>
+          <div id="cl-count" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;padding:7px 11px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">800</div>
+          <button class="btn-export green" onclick="exportList('cl')">⬇️ Export</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--accent)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800">800</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Total</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--orange)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--orange)" id="cl-stat-cold">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Cold Mailed</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--accent2)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--accent2)" id="cl-stat-li">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">LinkedIn</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--purple)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--purple)" id="cl-stat-ref">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Referral Msg</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--green)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--green)" id="cl-stat-fb">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Feedback Asked</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:46px">#</th><th>Company</th><th>Cities</th><th>Sector</th>
+            <th style="text-align:center">✉️</th><th style="text-align:center">💼</th>
+            <th style="text-align:center">👥</th><th style="text-align:center">💬</th>
+            <th>Notes</th>
+          </tr></thead>
+          <tbody id="cl-tbody"></tbody>
+        </table>
+        <div id="cl-empty" class="empty-state hidden"><div class="icon">🔍</div><h3>No match</h3></div>
+      </div>
+    </div>
+
+    <!-- STARTUPS VIEW -->
+    <div id="startups-view" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px">🚀 Mid-size &amp; Startups</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace">Pune · Bangalore · Hyderabad · Mumbai</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="st-search" type="text" placeholder="🔍 Search..." oninput="renderList('st')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Lato',sans-serif;outline:none;width:180px">
+          <select id="st-city" onchange="renderList('st')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Lato',sans-serif;outline:none;cursor:pointer">
+            <option value="all">All Cities</option>
+            <option value="Pune">Pune</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+          </select>
+          <select id="st-contacted" onchange="renderList('st')" style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Lato',sans-serif;outline:none;cursor:pointer">
+            <option value="all">All</option>
+            <option value="cold">✉️ Cold Mailed</option>
+            <option value="linkedin">💼 LinkedIn</option>
+            <option value="referral">👥 Referral</option>
+            <option value="feedback">💬 Feedback</option>
+            <option value="any">🟢 Any Contact</option>
+            <option value="none">⬜ Not Contacted</option>
+          </select>
+          <div id="st-count" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;padding:7px 11px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">0</div>
+          <button class="btn-export green" onclick="exportList('st')">⬇️ Export</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid #059669">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:#059669" id="st-stat-total">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Total</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--orange)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--orange)" id="st-stat-cold">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Cold Mailed</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--accent2)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--accent2)" id="st-stat-li">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">LinkedIn</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--purple)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--purple)" id="st-stat-ref">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Referral Msg</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);border-top:3px solid var(--green)">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--green)" id="st-stat-fb">0</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase">Feedback</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:46px">#</th><th>Company</th><th>Cities</th><th>Sector</th>
+            <th style="text-align:center">✉️</th><th style="text-align:center">💼</th>
+            <th style="text-align:center">👥</th><th style="text-align:center">💬</th>
+            <th>Notes</th>
+          </tr></thead>
+          <tbody id="st-tbody"></tbody>
+        </table>
+        <div id="st-empty" class="empty-state hidden"><div class="icon">🔍</div><h3>No match</h3></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="modal-add">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="add-title">Add Company</div>
+      <button class="close-btn" onclick="closeOverlay('modal-add')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="section-label">How did you find this?</div>
+        <div class="source-pills">
+          <div class="source-pill" data-src="referral" onclick="pickSource('referral')">👥 Referral</div>
+          <div class="source-pill" data-src="cold" onclick="pickSource('cold')">✉️ Cold Mail</div>
+          <div class="source-pill" data-src="inbound" onclick="pickSource('inbound')">📞 Got a Call</div>
+          <div class="source-pill" data-src="portal" onclick="pickSource('portal')">🌐 Job Portal</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Company Details</div>
+        <div class="form-row">
+          <div class="form-group"><label>Company Name *</label><input type="text" id="f-company" placeholder="e.g. Persistent Systems"></div>
+          <div class="form-group"><label>Role Applied For</label><input type="text" id="f-role" placeholder="e.g. Senior Java Developer"></div>
+        </div>
+        <div class="form-row cols3" style="margin-top:10px">
+          <div class="form-group"><label>Location</label><input type="text" id="f-location" placeholder="Pune / Remote"></div>
+          <div class="form-group"><label>Notice Period</label>
+            <select id="f-notice"><option value="">Unknown</option><option>Immediate</option><option>15 Days</option><option>30 Days</option><option>60 Days</option><option>90 Days</option></select>
+          </div>
+          <div class="form-group"><label>Date Applied</label><input type="date" id="f-date-applied"></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">HR Contact</div>
+        <div class="form-row">
+          <div class="form-group"><label>HR Name</label><input type="text" id="f-hr-name" placeholder="Deepak Deshpande"></div>
+          <div class="form-group"><label>HR Email</label><input type="email" id="f-hr-email" placeholder="hr@company.com"></div>
+        </div>
+        <div class="form-row" style="margin-top:10px">
+          <div class="form-group"><label>HR LinkedIn</label><input type="text" id="f-hr-linkedin" placeholder="linkedin.com/in/..."></div>
+          <div class="form-group"><label>HR Phone / WhatsApp</label><input type="text" id="f-hr-phone" placeholder="+91 9XXXXXXXXX"></div>
+        </div>
+      </div>
+      <div id="inbound-section" class="hidden">
+        <div class="section-label">Inbound Call Details</div>
+        <div class="form-row">
+          <div class="form-group"><label>Number That Called You</label><input type="text" id="f-caller-number"></div>
+          <div class="form-group"><label>Date of Call</label><input type="date" id="f-call-date"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px"><label>What was discussed?</label><textarea id="f-call-summary"></textarea></div>
+      </div>
+      <div id="referral-section" class="hidden">
+        <div class="section-label">Referral Details</div>
+        <div class="form-row">
+          <div class="form-group"><label>Referred By</label><input type="text" id="f-referred-by"></div>
+          <div class="form-group"><label>Referral Date</label><input type="date" id="f-referral-date"></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Current Status</div>
+        <div class="status-pills">
+          <div class="status-pill sel-applied" data-st="applied" onclick="pickStatus('applied')">Applied</div>
+          <div class="status-pill" data-st="followup" onclick="pickStatus('followup')">Follow-Up Sent</div>
+          <div class="status-pill" data-st="interview" onclick="pickStatus('interview')">Interview</div>
+          <div class="status-pill" data-st="offered" onclick="pickStatus('offered')">Offered</div>
+          <div class="status-pill" data-st="rejected" onclick="pickStatus('rejected')">Rejected</div>
+          <div class="status-pill" data-st="ghosted" onclick="pickStatus('ghosted')">Ghosted</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Follow-Up Tracking</div>
+        <div class="toggle-row" onclick="toggleF('f-followup-tog')" style="margin-bottom:10px">
+          <div><div class="toggle-label-text">Follow-up mail sent?</div><div class="toggle-sub" id="f-followup-sub">Not sent yet</div></div>
+          <button class="toggle" id="f-followup-tog"></button>
+        </div>
+        <div id="followup-fields" class="hidden">
+          <div class="form-row">
+            <div class="form-group"><label>Follow-up Date</label><input type="date" id="f-followup-date"></div>
+            <div class="form-group"><label>Method</label>
+              <select id="f-followup-method"><option>Email</option><option>LinkedIn</option><option>WhatsApp</option><option>Phone Call</option></select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:8px"><label>Follow-up Note</label><textarea id="f-followup-note" style="min-height:55px"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Interview</div>
+        <div class="toggle-row" onclick="toggleF('f-interview-tog')">
+          <div><div class="toggle-label-text">Interview scheduled?</div><div class="toggle-sub" id="f-interview-sub">Not scheduled</div></div>
+          <button class="toggle" id="f-interview-tog"></button>
+        </div>
+        <div id="interview-fields" class="hidden" style="margin-top:10px">
+          <div class="form-row">
+            <div class="form-group"><label>Interview Date &amp; Time</label><input type="datetime-local" id="f-interview-dt"></div>
+            <div class="form-group"><label>Round</label>
+              <select id="f-interview-round"><option>HR Screening</option><option>Technical Round 1</option><option>Technical Round 2</option><option>Managerial</option><option>Final / Director</option><option>Offer Discussion</option></select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:8px">
+            <div class="form-group"><label>Mode</label>
+              <select id="f-interview-mode"><option>Video Call</option><option>Phone Call</option><option>In-Person</option><option>Zoom</option><option>Google Meet</option><option>MS Teams</option></select>
+            </div>
+            <div class="form-group"><label>Link / Address</label><input type="text" id="f-interview-link"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Notes</div>
+        <textarea id="f-notes" placeholder="JD link, salary, bond, gut feeling..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeOverlay('modal-add')">Cancel</button>
+      <button class="btn-save" id="btn-save-entry" onclick="saveEntry()">💾 Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="dv-title"></div><div style="font-size:13px;color:var(--muted);margin-top:3px" id="dv-role"></div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm btn-ghost" onclick="editFromDetail()">✏️ Edit</button>
+        <button class="close-btn" onclick="closeOverlay('modal-detail')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- CONFIG MODAL -->
+<div class="overlay" id="modal-config">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Google Sheets Setup</div>
+      <button class="close-btn" onclick="closeOverlay('modal-config')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="config-block">
+        <h3>Why connect Google Sheets?</h3>
+        <p>Your data will live in <strong>your own Google Sheet</strong> — never lost when you clear your browser, downloadable as Excel anytime, and shareable with friends via a link.</p>
+      </div>
+      <div class="config-block">
+        <h3>Setup Steps (5 minutes)</h3>
+        <p><span class="step-num">1</span>Open your Google Sheet → <strong>Extensions → Apps Script</strong></p>
+        <p><span class="step-num">2</span>Delete everything in Code.gs and paste the script below, then click <strong>Save</strong></p>
+        <p><span class="step-num">3</span>Click <strong>Deploy → New Deployment → Web App</strong> → set <em>Execute as: Me</em>, <em>Who has access: Anyone</em> → <strong>Deploy</strong></p>
+        <p><span class="step-num">4</span>Copy the Web App URL and paste it here ↓</p>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <input type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/..." value=""
+            style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);outline:none;">
+          <button class="btn-save" onclick="saveSheetUrl()" style="white-space:nowrap">✓ Connect</button>
+        </div>
+        <div id="test-result" style="margin-top:8px;font-size:12px;font-family:'JetBrains Mono',monospace"></div>
+      </div>
+      <div class="config-block">
+        <h3>Apps Script Code</h3>
+        <p>Copy this entire script:</p>
+        <textarea id="script-display" readonly style="width:100%;min-height:160px;font-family:'JetBrains Mono',monospace;font-size:11px;background:#1a1814;color:#a3e635;border:none;border-radius:8px;padding:12px;resize:vertical;outline:none;line-height:1.5"></textarea>
+        <button class="btn-export" onclick="copyScript()" style="margin-top:8px">📋 Copy Script</button>
+      </div>
+      <div class="config-block" style="border-color:#34d399">
+        <h3>👀 Share with a Friend (View Only)</h3>
+        <p style="margin-bottom:12px">Your friend gets <strong>read-only</strong> access — they can see your full progress and download it as Excel, but cannot edit anything.</p>
+        <p style="margin-bottom:6px"><span class="step-num">1</span>Open your Google Sheet → click <strong>Share</strong> (top right)</p>
+        <p style="margin-bottom:6px"><span class="step-num">2</span>Click <strong>"Change to anyone with the link"</strong> → set role to <strong>Viewer</strong></p>
+        <p style="margin-bottom:12px"><span class="step-num">3</span>Copy the link and send it — that's it. They open it, see everything live.</p>
+        <div style="background:rgba(0,0,0,.04);border-radius:8px;padding:11px 13px;margin-bottom:10px">
+          <div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Your Google Sheet URL</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="share-url-display" readonly placeholder="Connect Sheets first to see your link"
+              style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);outline:none;">
+            <button class="btn-export green" onclick="copyShareLink()" style="white-space:nowrap;gap:5px">📋 Copy Link</button>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">💡 They can download your tracker as Excel anytime: <code>File → Download → Microsoft Excel</code></p>
+      </div>
+      <div class="config-block" style="border-color:#fca5a5">
+        <h3>💾 Backup / Restore (localStorage)</h3>
+        <p>Even without Sheets, you can manually backup your data. Click Export to save a JSON file, and Import to restore it. Safe against accidental browser clears.</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn-export" onclick="backupJSON()">⬇️ Backup JSON</button>
+          <button class="btn-export" onclick="document.getElementById('restore-file').click()">📥 Restore from JSON</button>
+          <input type="file" id="restore-file" accept=".json" onchange="restoreJSON(this)" style="display:none">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="overlay" id="modal-export">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <div class="modal-title">⬇️ Export Data</div>
+      <button class="close-btn" onclick="closeOverlay('modal-export')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted2)">Choose what to export and in which format:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <button class="btn-export green" onclick="doExport('tracker','csv')" style="justify-content:flex-start;gap:10px;padding:13px 16px;font-size:13px">
+          📋 <strong>Job Tracker</strong> → CSV (open in Excel)
+        </button>
+        <button class="btn-export green" onclick="doExport('companies','csv')" style="justify-content:flex-start;gap:10px;padding:13px 16px;font-size:13px">
+          🏢 <strong>800 Companies Outreach</strong> → CSV
+        </button>
+        <button class="btn-export green" onclick="doExport('startups','csv')" style="justify-content:flex-start;gap:10px;padding:13px 16px;font-size:13px">
+          🚀 <strong>Startups Outreach</strong> → CSV
+        </button>
+        <button class="btn-export" onclick="doExport('all','json')" style="justify-content:flex-start;gap:10px;padding:13px 16px;font-size:13px">
+          📦 <strong>Everything</strong> → JSON backup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  COMPANY DATA
+// ══════════════════════════════════════════════════════════════
+const CM=[{id:1,n:"TCS (Tata Consultancy Services)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:2,n:"Infosys",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:3,n:"Wipro",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:4,n:"HCL Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:5,n:"Accenture",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:6,n:"Capgemini",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:7,n:"IBM India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Cloud",t:1},{id:8,n:"Tech Mahindra",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Telecom",t:1},{id:9,n:"Cognizant",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Consulting",t:1},{id:10,n:"Mphasis",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:1},{id:11,n:"Oracle India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Software / Cloud",t:1},{id:12,n:"Microsoft India",ci:"Pune, Bangalore, Hyderabad",s:"Software / Cloud",t:1},{id:13,n:"SAP India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"ERP / Cloud",t:1},{id:14,n:"Google India",ci:"Bangalore, Hyderabad, Mumbai",s:"Software / Cloud",t:1},{id:15,n:"Amazon India (AWS)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cloud / E-commerce",t:1},{id:16,n:"Deloitte India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Consulting / IT",t:1},{id:17,n:"PwC India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Consulting / IT",t:1},{id:18,n:"EY (Ernst & Young) India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Consulting / IT",t:1},{id:19,n:"KPMG India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Consulting / IT",t:1},{id:20,n:"L&T Technology Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:21,n:"Hexaware Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:1},{id:22,n:"Mindtree",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:1},{id:23,n:"Persistent Systems",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Product",t:1},{id:24,n:"NIIT Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:25,n:"Zensar Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:26,n:"Syntel",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:1},{id:27,n:"Fujitsu India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Hardware",t:1},{id:28,n:"NTT Data India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:29,n:"DXC Technology",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:30,n:"Atos India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Cloud",t:1},{id:31,n:"Alstom India",ci:"Bangalore, Hyderabad",s:"Engineering IT",t:1},{id:32,n:"Bosch India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:33,n:"Siemens India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:34,n:"Philips India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HealthTech / IT",t:1},{id:35,n:"Honeywell India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:36,n:"Cisco India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Networking / IT",t:1},{id:37,n:"HP India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Hardware / IT Services",t:1},{id:38,n:"Dell Technologies India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Hardware / IT Services",t:1},{id:39,n:"Lenovo India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Hardware / IT Services",t:1},{id:40,n:"Tata Elxsi",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT / Design",t:1},{id:41,n:"Mastech Digital",ci:"Pune, Bangalore, Hyderabad",s:"IT Staffing / Services",t:1},{id:42,n:"Birlasoft",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / ERP",t:1},{id:43,n:"Kyndryl India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure",t:1},{id:44,n:"Unisys India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:45,n:"Pitney Bowes India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / SaaS",t:1},{id:46,n:"Cyient",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:47,n:"Geometric Limited",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT / PLM",t:1},{id:48,n:"EPAM Systems India",ci:"Pune, Bangalore, Hyderabad",s:"Software / IT Services",t:1},{id:49,n:"GlobalLogic India",ci:"Pune, Bangalore, Hyderabad",s:"Software / IT Services",t:1},{id:50,n:"Luxoft India",ci:"Pune, Bangalore, Hyderabad",s:"Software / IT Services",t:1},{id:51,n:"Coforge (NIIT Technologies)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:52,n:"Infosy BPO",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:53,n:"Hinduja Global Solutions",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:54,n:"Conduent India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:55,n:"EXL Service",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Analytics / BPO",t:1},{id:56,n:"WNS Global Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:57,n:"iGate (Capgemini)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:1},{id:58,n:"Patni Computer Systems (iGate)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:59,n:"Mastech Holdings",ci:"Pune, Bangalore",s:"IT Staffing",t:1},{id:60,n:"Firstsource Solutions",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:61,n:"Sutherland Global Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:62,n:"Concentrix India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:1},{id:63,n:"Teleperformance India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:1},{id:64,n:"Genpact India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / Analytics",t:1},{id:65,n:"Mu Sigma",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / IT Services",t:1},{id:66,n:"Fractal Analytics",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Analytics / AI",t:1},{id:67,n:"LatentView Analytics",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Analytics",t:1},{id:68,n:"Absolute Data Group",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / IT",t:1},{id:69,n:"Happiest Minds Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Digital",t:1},{id:70,n:"Sonata Software",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Product",t:1},{id:71,n:"KPIT Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT / Auto",t:1},{id:72,n:"Tata Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:73,n:"Infotech Enterprises (Cyient)",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:1},{id:74,n:"NIIT Ltd.",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Training / Services",t:1},{id:75,n:"Aptech Limited",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Training",t:1},{id:76,n:"Rackspace India",ci:"Bangalore, Hyderabad",s:"Cloud / Managed Services",t:1},{id:77,n:"Amdocs India",ci:"Pune, Bangalore, Hyderabad",s:"Telecom IT",t:1},{id:78,n:"NISG (National Institute for Smart Hyderabad",ci:"E-governance IT Government)",s:"",t:1},{id:79,n:"Tata Communications",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Telecom / IT Services",t:1},{id:80,n:"Reliance Jio (IT Division)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Telecom IT / Cloud",t:1},{id:81,n:"Sasken Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Embedded / Telecom IT",t:1},{id:82,n:"Zenith Infotech",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:83,n:"Infosys BPM",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:84,n:"Tata BSS",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:85,n:"Hexaware BPS",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT Services",t:1},{id:86,n:"iEnergizer",ci:"Pune, Bangalore, Hyderabad",s:"BPO / IT",t:1},{id:87,n:"Intelenet Global Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:1},{id:88,n:"Aegis Customer Support",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:1},{id:89,n:"24/7 Customer",ci:"Pune, Bangalore, Hyderabad",s:"AI / BPO / CX",t:1},{id:90,n:"Convergys India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:1},{id:91,n:"Tata Infotech",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:92,n:"Mastek",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Product",t:1},{id:93,n:"Minda Industries (IT Div.)",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:1},{id:94,n:"Greaves Cotton (IT Div.)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Engineering IT",t:1},{id:95,n:"Redington India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Distribution / Services",t:1},{id:96,n:"Ingram Micro India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Distribution / Services",t:1},{id:97,n:"Arrow Electronics India",ci:"Bangalore, Hyderabad, Mumbai",s:"IT Distribution / Services",t:1},{id:98,n:"Rahi Systems",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure",t:1},{id:99,n:"Accel IT Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:1},{id:100,n:"Microland",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure",t:1},{id:101,n:"Tata Unisys",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:2},{id:102,n:"HGS (Hinduja Global Solutions)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:2},{id:103,n:"Xchanging India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:2},{id:104,n:"Virtusa India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:2},{id:105,n:"Incedo Inc",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Analytics",t:2},{id:106,n:"Inforeliance",ci:"Pune, Bangalore",s:"IT Services",t:2},{id:107,n:"HARMAN India",ci:"Pune, Bangalore, Hyderabad",s:"Connected Technologies",t:2},{id:108,n:"Kforce India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:109,n:"Quess IT Staffing",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:110,n:"TeamLease Digital",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:111,n:"CIEL HR (IT Division)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:112,n:"Randstad India (IT)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:113,n:"Allegis Group India",ci:"Pune, Bangalore, Hyderabad",s:"IT Staffing",t:2},{id:114,n:"Adecco India (IT)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:115,n:"Manpower India (IT)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Staffing",t:2},{id:116,n:"Kelly Services India (IT)",ci:"Pune, Bangalore, Hyderabad",s:"IT Staffing",t:2},{id:117,n:"TATA AIG (IT Division)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:2},{id:118,n:"Edelweiss IT Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:2},{id:119,n:"Maveric Systems",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT Services",t:2},{id:120,n:"FIS India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT / Fintech",t:2},{id:121,n:"Fiserv India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT / Fintech",t:2},{id:122,n:"SS&C Technologies India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:2},{id:123,n:"Temenos India",ci:"Pune, Bangalore, Hyderabad",s:"Banking Software",t:2},{id:124,n:"Misys (Finastra) India",ci:"Pune, Bangalore, Hyderabad",s:"Financial Software",t:2},{id:125,n:"Nucleus Software",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Banking Software",t:2},{id:126,n:"i-flex Solutions (Oracle BFSI)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Banking Software",t:2},{id:127,n:"Polaris Financial Technology",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:2},{id:128,n:"Mastech InfoTrellis",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Data",t:2},{id:129,n:"Nihilent Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Analytics",t:2},{id:130,n:"Verizon India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Telecom IT",t:2},{id:131,n:"Ericsson India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Telecom IT",t:2},{id:132,n:"Nokia India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Telecom IT",t:2},{id:133,n:"Motorola Solutions India",ci:"Pune, Bangalore, Hyderabad",s:"Telecom IT",t:2},{id:134,n:"Qualcomm India",ci:"Bangalore, Hyderabad",s:"Semiconductor / IT",t:2},{id:135,n:"Intel India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / IT",t:2},{id:136,n:"AMD India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / IT",t:2},{id:137,n:"NVIDIA India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / AI",t:2},{id:138,n:"Texas Instruments India",ci:"Bangalore, Hyderabad",s:"Semiconductor / IT",t:2},{id:139,n:"Broadcom India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / Networking",t:2},{id:140,n:"Marvell India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / Networking",t:2},{id:141,n:"Microchip Technology India",ci:"Pune, Bangalore, Hyderabad",s:"Embedded / IT",t:2},{id:142,n:"NXP Semiconductors India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / Embedded",t:2},{id:143,n:"Renesas India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / Embedded",t:2},{id:144,n:"STMicroelectronics India",ci:"Pune, Bangalore, Hyderabad",s:"Semiconductor / Embedded",t:2},{id:145,n:"VLSI India",ci:"Pune, Bangalore, Hyderabad",s:"VLSI Design",t:2},{id:146,n:"eInfochips (Arrow Electronics)",ci:"Pune, Bangalore, Hyderabad",s:"Embedded / IoT",t:2},{id:147,n:"Entegra Tech",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:2},{id:148,n:"Incture Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / SAP",t:2},{id:149,n:"Cigniti Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Software Testing",t:2},{id:150,n:"KPIT Cummins",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT / Auto",t:2},{id:151,n:"iGate Patni",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:2},{id:152,n:"Hexaware BPO",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:2},{id:153,n:"Yodlee Infotech",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:154,n:"BrowserStack",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"SaaS / Testing",t:2},{id:155,n:"Freshworks India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"SaaS / CRM",t:2},{id:156,n:"Zoho Corp",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"SaaS / IT",t:2},{id:157,n:"Druva Inc India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud / Data Protection",t:2},{id:158,n:"Pubmatic India",ci:"Pune, Bangalore",s:"AdTech / SaaS",t:2},{id:159,n:"InMobi India",ci:"Pune, Bangalore, Hyderabad",s:"AdTech / Mobile",t:2},{id:160,n:"Glance India",ci:"Bangalore Tech",s:"AI / Consumer",t:2},{id:161,n:"Razorpay India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:162,n:"PayU India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:163,n:"BillDesk",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:164,n:"PhonePe (IT Division)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:165,n:"Pine Labs",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:166,n:"Open Financial Technologies",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:167,n:"Cashfree Payments",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:168,n:"Signzy",ci:"Pune, Bangalore, Hyderabad",s:"Fintech AI",t:2},{id:169,n:"Setu (API Infrastructure)",ci:"Pune, Bangalore",s:"Fintech / API",t:2},{id:170,n:"Zaggle Prepaid Ocean Services",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / IT",t:2},{id:171,n:"Nucleus FX",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:172,n:"i2iFunding",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:173,n:"SurePay Technologies",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / IT",t:2},{id:174,n:"Netmagic Solutions",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure /",t:2},{id:175,n:"Sify Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure /",t:2},{id:176,n:"ESDS Software Solution",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cloud / Data Centre",t:2},{id:177,n:"CtrlS Datacenters",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Data Centre / Cloud",t:2},{id:178,n:"Web Werks India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Data Centre / Cloud",t:2},{id:179,n:"Nxtgen Infinite Datacenter",ci:"Pune, Bangalore, Hyderabad",s:"Data Centre",t:2},{id:180,n:"GPX Global India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Data Centre",t:2},{id:181,n:"Sievert Larson Cybersecurity",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:2},{id:182,n:"Quick Heal Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cybersecurity",t:2},{id:183,n:"K7 Computing",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cybersecurity",t:2},{id:184,n:"Sequretek",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cybersecurity",t:2},{id:185,n:"SISA Information Security",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cybersecurity",t:2},{id:186,n:"Paladin Cyber India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:2},{id:187,n:"Secure Network Solutions",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:2},{id:188,n:"In2IT Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:2},{id:189,n:"NetSol Technologies India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Leasing",t:2},{id:190,n:"Allsec Technologies",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / HR Tech",t:2},{id:191,n:"SunTec Business Solutions",ci:"Pune, Bangalore, Hyderabad",s:"Banking IT / Fintech",t:2},{id:192,n:"Newgen Software",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPM / ECM Software",t:2},{id:193,n:"Ramco Systems",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"ERP / Cloud",t:2},{id:194,n:"Infor India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"ERP / Cloud",t:2},{id:195,n:"IFS India",ci:"Pune, Bangalore, Hyderabad",s:"ERP / IT Services",t:2},{id:196,n:"EPICOR India",ci:"Pune, Bangalore, Hyderabad",s:"ERP / IT Services",t:2},{id:197,n:"Unit4 India",ci:"Pune, Bangalore, Hyderabad",s:"ERP / HR Tech",t:2},{id:198,n:"Sage India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Accounting Software / IT",t:2},{id:199,n:"Tally Solutions",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Accounting Software",t:2},{id:200,n:"Busy Infotech",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Accounting Software",t:2},{id:201,n:"PTC India",ci:"Pune, Bangalore, Hyderabad",s:"PLM / CAD Software",t:3},{id:202,n:"Dassault Systemes India",ci:"Pune, Bangalore, Hyderabad",s:"PLM / CAD Software",t:3},{id:203,n:"Siemens PLM India",ci:"Pune, Bangalore, Hyderabad",s:"PLM Software",t:3},{id:204,n:"Ansys India",ci:"Pune, Bangalore, Hyderabad",s:"Simulation Software",t:3},{id:205,n:"MSC Software India",ci:"Pune, Bangalore, Hyderabad",s:"Simulation Software",t:3},{id:206,n:"AVEVA India",ci:"Pune, Bangalore, Hyderabad",s:"Engineering Software",t:3},{id:207,n:"Bentley Systems India",ci:"Pune, Bangalore, Hyderabad",s:"Engineering Software",t:3},{id:208,n:"Altair India",ci:"Pune, Bangalore, Hyderabad",s:"Engineering Software",t:3},{id:209,n:"Autodesk India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"CAD / Engineering",t:3},{id:210,n:"ESI Group India",ci:"Pune, Bangalore, Hyderabad",s:"Simulation Software",t:3},{id:211,n:"Symphony Teleca (Harman)",ci:"Pune, Bangalore, Hyderabad",s:"Connected Car / IoT",t:3},{id:212,n:"Wipro GE Healthcare",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:3},{id:213,n:"Siemens Healthineers India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HealthTech IT",t:3},{id:214,n:"Allscripts India",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:3},{id:215,n:"Cerner India",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:3},{id:216,n:"Meditech India",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:3},{id:217,n:"Optum (UnitedHealth Group India)",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT / BPO",t:3},{id:218,n:"CitiusTech",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HealthTech IT",t:3},{id:219,n:"Nitor Infotech",ci:"Pune, Bangalore Product",s:"IT Services /",t:3},{id:220,n:"Softsquare",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:3},{id:221,n:"Kana Communication India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / IT Services",t:3},{id:222,n:"Aditya Birla Idea Payments Bank IT Pune, Bangalore,",ci:"BFSI IT Hyderabad, Mumbai",s:"",t:3},{id:223,n:"Tata Mutual Fund IT Div",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:224,n:"Kotak Mahindra Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:225,n:"HDFC Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:226,n:"ICICI Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:227,n:"Axis Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:228,n:"Yes Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:229,n:"IndusInd Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:230,n:"BNY Mellon India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:231,n:"Deutsche Bank India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:232,n:"JP Morgan India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:233,n:"Goldman Sachs India IT",ci:"Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:234,n:"Morgan Stanley India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:235,n:"Barclays India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:236,n:"Citi India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:237,n:"HSBC India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:238,n:"Standard Chartered India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:239,n:"UBS India IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:240,n:"Credit Suisse India IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:241,n:"Societe Generale India IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:242,n:"BNP Paribas India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:243,n:"Nomura India IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:244,n:"Mufg India IT",ci:"Pune, Bangalore",s:"BFSI IT",t:3},{id:245,n:"Sumitomo India IT",ci:"Pune, Bangalore",s:"BFSI IT",t:3},{id:246,n:"Wipro Infotech",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Infrastructure",t:3},{id:247,n:"HCL Infosystems",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Distribution / Services",t:3},{id:248,n:"Mahindra IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:3},{id:249,n:"L&T Infotech (LTIMindtree)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:3},{id:250,n:"LTIMindtree",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Digital",t:3},{id:251,n:"Mphasis (EDS)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / BPO",t:3},{id:252,n:"NIIT Smart Serve",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:3},{id:253,n:"Invensys India",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:254,n:"Honeywell Process Solutions India",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:255,n:"ABB India IT",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:256,n:"Emerson India IT",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:257,n:"GE India IT",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:258,n:"Schneider Electric India IT",ci:"Pune, Bangalore, Hyderabad",s:"Energy IT",t:3},{id:259,n:"Rockwell Automation India",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:260,n:"Yokogawa India",ci:"Pune, Bangalore, Hyderabad",s:"Industrial IT",t:3},{id:261,n:"Tata AutoComp IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:262,n:"Mahindra & Mahindra IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Automotive IT",t:3},{id:263,n:"Bharat Forge IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:264,n:"Bajaj Auto IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:265,n:"Maruti Suzuki IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:266,n:"Hero MotoCorp IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:267,n:"TVS Motor IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:3},{id:268,n:"Eaton India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:269,n:"Parker Hannifin India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:270,n:"Cummins India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:271,n:"SKF India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:272,n:"Schaeffler India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:273,n:"Timken India IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:274,n:"Kirloskar IT",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT",t:3},{id:275,n:"Bharat Electronics Limited IT",ci:"Pune, Bangalore, Hyderabad",s:"Defence IT",t:3},{id:276,n:"HAL IT",ci:"Pune, Bangalore, Hyderabad",s:"Defence IT",t:3},{id:277,n:"DRDO IT",ci:"Pune, Bangalore, Hyderabad",s:"Defence IT",t:3},{id:278,n:"ISRO IT",ci:"Bangalore, Hyderabad",s:"Space IT",t:3},{id:279,n:"NTPC IT",ci:"Pune, Bangalore, Hyderabad",s:"Energy IT",t:3},{id:280,n:"ONGC IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Energy IT",t:3},{id:281,n:"Reliance Industries IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Energy IT / Retail",t:3},{id:282,n:"Vedanta IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Mining IT",t:3},{id:283,n:"JSW IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Steel IT",t:3},{id:284,n:"SAIL IT",ci:"Pune, Bangalore, Hyderabad",s:"Steel IT",t:3},{id:285,n:"Tata Steel IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Steel IT",t:3},{id:286,n:"IDBI Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:287,n:"Bank of Baroda IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:288,n:"SBI IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:289,n:"PNB IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:290,n:"Canara Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:291,n:"Union Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:292,n:"BOI IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:293,n:"IOB IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:294,n:"Federal Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:295,n:"Karur Vysya Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:296,n:"Bandhan Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:297,n:"AU Small Finance Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:298,n:"Ujjivan Small Finance Bank IT",ci:"Pune, Bangalore, Hyderabad",s:"BFSI IT",t:3},{id:299,n:"RBL Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:300,n:"DCB Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:3},{id:301,n:"ICICI Lombard IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:302,n:"HDFC Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:303,n:"SBI Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:304,n:"Bajaj Allianz IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:305,n:"LIC IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:306,n:"New India Assurance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:307,n:"Max Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:308,n:"Birla Sun Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:309,n:"Reliance Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:310,n:"Tata AIA Life IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurance IT",t:4},{id:311,n:"Infoedge (Naukri)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Online Jobs / IT",t:4},{id:312,n:"Quikr India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Classifieds / IT",t:4},{id:313,n:"MakeMyTrip IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Travel / IT",t:4},{id:314,n:"Yatra.com IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Travel / IT",t:4},{id:315,n:"OYO Rooms IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Travel / IT",t:4},{id:316,n:"Ola Cabs IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Mobility / IT",t:4},{id:317,n:"Uber India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Mobility / IT",t:4},{id:318,n:"Rapido IT",ci:"Pune, Bangalore, Hyderabad",s:"Mobility / IT",t:4},{id:319,n:"Bounce Infinity IT",ci:"Pune, Bangalore, Hyderabad",s:"EV Mobility / IT",t:4},{id:320,n:"Swiggy IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"FoodTech / IT",t:4},{id:321,n:"Zomato IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"FoodTech / IT",t:4},{id:322,n:"Dunzo IT",ci:"Pune, Bangalore, Hyderabad",s:"Quick Commerce / IT",t:4},{id:323,n:"BigBasket IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Grocery / IT",t:4},{id:324,n:"Grofers (Blinkit) IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Grocery / IT",t:4},{id:325,n:"Nykaa IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Beauty / IT",t:4},{id:326,n:"Myntra IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fashion / IT",t:4},{id:327,n:"Ajio IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fashion / IT",t:4},{id:328,n:"Flipkart IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"E-Commerce / IT",t:4},{id:329,n:"Amazon Seller Services India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"E-Commerce / IT",t:4},{id:330,n:"Snapdeal IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"E-Commerce / IT",t:4},{id:331,n:"Meesho IT",ci:"Pune, Bangalore, Hyderabad",s:"Social Commerce / IT",t:4},{id:332,n:"Shopclues IT",ci:"Pune, Bangalore, Hyderabad",s:"E-Commerce / IT",t:4},{id:333,n:"Paytm Mall IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"E-Commerce / IT",t:4},{id:334,n:"Tata CLiQ IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"E-Commerce / IT",t:4},{id:335,n:"Reliance Retail IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:336,n:"DMart IT (Avenue Supermarts)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:337,n:"Future Group IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:338,n:"Walmart India IT",ci:"Pune, Bangalore, Hyderabad",s:"Retail / IT",t:4},{id:339,n:"IKEA India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:340,n:"Croma IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:341,n:"Vijay Sales IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:342,n:"Reliance Digital IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Retail / IT",t:4},{id:343,n:"MapMyIndia",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"GIS / Maps IT",t:4},{id:344,n:"Cyient DLM",ci:"Pune, Bangalore, Hyderabad",s:"Engineering IT / MFG",t:4},{id:345,n:"NICE Systems India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / CX IT",t:4},{id:346,n:"Verint India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / CX IT",t:4},{id:347,n:"Axtria India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT /",t:4},{id:348,n:"ZS Associates India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT /",t:4},{id:349,n:"IQVIA India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:350,n:"Syneos Health India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:351,n:"Covance India (LabCorp)",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:352,n:"PRA Health Sciences India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:353,n:"Parexel India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:354,n:"Quintiles (IQVIA) India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:355,n:"Cognizant Life Sciences",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:4},{id:356,n:"Tata Consultancy Services BPS",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:4},{id:357,n:"Infosys Healthcare IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:4},{id:358,n:"Wipro BPS Healthcare",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:4},{id:359,n:"HCL Healthcare IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:4},{id:360,n:"Conifer Health Solutions",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:4},{id:361,n:"Hinduja TSS",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:4},{id:362,n:"iEnergizer IT",ci:"Pune, Bangalore, Hyderabad",s:"BPO / IT",t:4},{id:363,n:"Startek India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:4},{id:364,n:"MphasiS BPO",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / IT",t:4},{id:365,n:"Infosonics India",ci:"Pune, Bangalore, Hyderabad",s:"Mobile IT / IT Services",t:4},{id:366,n:"Sitel India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BPO / CX",t:4},{id:367,n:"CSS Corp India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / BPO",t:4},{id:368,n:"Ringing Bells India IT",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:4},{id:369,n:"Micromax IT",ci:"Pune, Bangalore, Hyderabad",s:"Mobile IT",t:4},{id:370,n:"Lava International IT",ci:"Pune, Bangalore, Hyderabad",s:"Mobile IT",t:4},{id:371,n:"Karbonn IT",ci:"Pune, Bangalore, Hyderabad",s:"Mobile IT",t:4},{id:372,n:"Videocon IT",ci:"Pune, Bangalore, Hyderabad",s:"Consumer Electronics",t:4},{id:373,n:"BPL India IT",ci:"Pune, Bangalore, Hyderabad",s:"Consumer Electronics",t:4},{id:374,n:"Onida India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Consumer Electronics",t:4},{id:375,n:"Salcomp India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics IT",t:4},{id:376,n:"Flextronics India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics MFG IT",t:4},{id:377,n:"Foxconn India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics MFG IT",t:4},{id:378,n:"Jabil India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics MFG IT",t:4},{id:379,n:"Sanmina India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics MFG IT",t:4},{id:380,n:"Celestica India",ci:"Pune, Bangalore, Hyderabad",s:"Electronics MFG IT",t:4},{id:381,n:"Titan IT (Watches/Jewelry)",ci:"Pune, Bangalore, Hyderabad",s:"Consumer IT",t:4},{id:382,n:"Minda Corp IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:383,n:"Motherson Sumi IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:384,n:"Samvardhana Motherson IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:385,n:"Varroc Engineering IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:386,n:"Faurecia India IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:387,n:"Lear Corporation India IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:388,n:"Continental India IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:389,n:"Delphi Technologies India",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:390,n:"ZF India IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:391,n:"Bosch Connected Devices India",ci:"Pune, Bangalore, Hyderabad",s:"IoT / Automotive IT",t:4},{id:392,n:"Aptiv India",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:393,n:"Harman Connected Services India",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT / IoT",t:4},{id:394,n:"Visteon India",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:395,n:"Denso India IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:396,n:"Pricol IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:397,n:"Bharat Seat IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:398,n:"Minda Industries IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:399,n:"Lumax Industries IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:400,n:"Suprajit Engineering IT",ci:"Pune, Bangalore, Hyderabad",s:"Automotive IT",t:4},{id:401,n:"Coimbatore Logistic IT",ci:"Pune, Bangalore, Hyderabad",s:"Logistics IT",t:5},{id:402,n:"Blue Dart Express IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Logistics IT",t:5},{id:403,n:"DTDC IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Logistics IT",t:5},{id:404,n:"Ecom Express IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Logistics IT",t:5},{id:405,n:"Delhivery IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Logistics IT",t:5},{id:406,n:"Shadowfax IT",ci:"Pune, Bangalore, Hyderabad",s:"Logistics IT",t:5},{id:407,n:"Rivigo IT",ci:"Pune, Bangalore, Hyderabad",s:"Logistics IT",t:5},{id:408,n:"Blackbuck IT",ci:"Pune, Bangalore, Hyderabad",s:"Logistics IT",t:5},{id:409,n:"Porter IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Logistics IT",t:5},{id:410,n:"Shiprocket IT",ci:"Pune, Bangalore, Hyderabad",s:"Logistics IT",t:5},{id:411,n:"Ninjacart IT",ci:"Pune, Bangalore, Hyderabad",s:"AgriTech / IT",t:5},{id:412,n:"AgriBazaar IT",ci:"Pune, Bangalore, Hyderabad",s:"AgriTech / IT",t:5},{id:413,n:"CropIn IT",ci:"Pune, Bangalore, Hyderabad",s:"AgriTech / IT",t:5},{id:414,n:"Stellapps IT",ci:"Pune, Bangalore, Hyderabad",s:"AgriTech / IoT",t:5},{id:415,n:"Fasal IT",ci:"Pune, Bangalore, Hyderabad",s:"AgriTech / IoT",t:5},{id:416,n:"Waycool Foods IT",ci:"Pune, Bangalore, Hyderabad",s:"FoodTech / IT",t:5},{id:417,n:"Zetwerk IT",ci:"Pune, Bangalore, Hyderabad",s:"MFG / B2B IT",t:5},{id:418,n:"Moglix IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Industrial B2B / IT",t:5},{id:419,n:"OfBusiness IT",ci:"Pune, Bangalore, Hyderabad",s:"Industrial B2B / IT",t:5},{id:420,n:"Vedantu IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:421,n:"BYJU's IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:422,n:"Unacademy IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:423,n:"UpGrad IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:424,n:"Simplilearn IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:425,n:"Emeritus Institute of Management",ci:"Pune, Bangalore, IT",s:"EdTech / IT Hyderabad",t:5},{id:426,n:"WhiteHat Jr IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:427,n:"Toppr IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:428,n:"Doubtnut IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:429,n:"PrepLadder IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:430,n:"Meritnation IT",ci:"Pune, Bangalore, Hyderabad",s:"EdTech / IT",t:5},{id:431,n:"NIIT Technologies K12",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:432,n:"EduBridge India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"EdTech / IT",t:5},{id:433,n:"Apna Platform IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HRTech / IT",t:5},{id:434,n:"Springworks IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:435,n:"Darwinbox IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:436,n:"GreytHR IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:437,n:"Keka IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:438,n:"ZingHR IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HRTech / SaaS",t:5},{id:439,n:"PeopleStrong IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HRTech / SaaS",t:5},{id:440,n:"HRMantra IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HRTech / SaaS",t:5},{id:441,n:"Qandle IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:442,n:"Kredily IT",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:443,n:"Adrenalin eSystems",ci:"Pune, Bangalore, Hyderabad",s:"HRTech / SaaS",t:5},{id:444,n:"sumHR IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HRTech / SaaS",t:5},{id:445,n:"RateGain IT",ci:"Pune, Bangalore, Hyderabad",s:"Travel IT / SaaS",t:5},{id:446,n:"Leadsquared IT",ci:"Pune, Bangalore, Hyderabad",s:"CRM / SaaS",t:5},{id:447,n:"CleverTap IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"MarTech / SaaS",t:5},{id:448,n:"MoEngage IT",ci:"Pune, Bangalore, Hyderabad",s:"MarTech / SaaS",t:5},{id:449,n:"WebEngage IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"MarTech / SaaS",t:5},{id:450,n:"Netcore Cloud IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"MarTech / SaaS",t:5},{id:451,n:"Haptik IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"AI Chatbot / SaaS",t:5},{id:452,n:"Yellow.ai India",ci:"Pune, Bangalore, Hyderabad",s:"AI Chatbot / SaaS",t:5},{id:453,n:"Avaamo India",ci:"Pune, Bangalore, Hyderabad",s:"AI / Conversational",t:5},{id:454,n:"Tata Digital IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Digital IT",t:5},{id:455,n:"Mahindra Comviva IT",ci:"Pune, Bangalore, Hyderabad",s:"Telecom IT / VAS",t:5},{id:456,n:"One97 Communications (Paytm IT)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech IT",t:5},{id:457,n:"MobiKwik IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech IT",t:5},{id:458,n:"Lendingkart IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech IT / Lending",t:5},{id:459,n:"Capital Float IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech IT / Lending",t:5},{id:460,n:"Indifi IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech IT / Lending",t:5},{id:461,n:"SIDBI IT Division",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Development Banking IT",t:5},{id:462,n:"NABARD IT Division",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Development Banking IT",t:5},{id:463,n:"EXIM Bank IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Development Banking IT",t:5},{id:464,n:"NHB IT",ci:"Pune, Bangalore, Hyderabad",s:"Housing Finance IT",t:5},{id:465,n:"HDFC Ltd IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Housing Finance IT",t:5},{id:466,n:"Indiabulls Housing Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Housing Finance IT",t:5},{id:467,n:"PNB Housing Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Housing Finance IT",t:5},{id:468,n:"Bajaj Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"NBFC IT",t:5},{id:469,n:"Shriram Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"NBFC IT",t:5},{id:470,n:"Cholamandalam Finance IT",ci:"Pune, Bangalore, Hyderabad",s:"NBFC IT",t:5},{id:471,n:"Muthoot Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"NBFC IT",t:5},{id:472,n:"Manappuram Finance IT",ci:"Pune, Bangalore, Hyderabad",s:"NBFC IT",t:5},{id:473,n:"Aditya Birla Capital IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:474,n:"Tata Capital IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:475,n:"Piramal Finance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:476,n:"JM Financial IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:477,n:"Edelweiss Financial IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:478,n:"Motilal Oswal IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:479,n:"Angel Broking IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:5},{id:480,n:"Zerodha IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Broking IT",t:5},{id:481,n:"Upstox IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / Broking IT",t:5},{id:482,n:"Groww IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / Broking IT",t:5},{id:483,n:"5paisa IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Fintech / Broking IT",t:5},{id:484,n:"INDmoney IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Wealth IT",t:5},{id:485,n:"ET Money IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Wealth IT",t:5},{id:486,n:"Scripbox IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Wealth IT",t:5},{id:487,n:"Kuvera IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Wealth IT",t:5},{id:488,n:"Smallcase IT",ci:"Pune, Bangalore, Hyderabad",s:"Fintech / Investing IT",t:5},{id:489,n:"Ditto Insurance IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:490,n:"Acko Insurance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurtech IT",t:5},{id:491,n:"Digit Insurance IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:492,n:"PolicyBazaar IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurtech IT",t:5},{id:493,n:"Coverfox IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurtech IT",t:5},{id:494,n:"NAVI Insurance IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:495,n:"Turtlemint IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Insurtech IT",t:5},{id:496,n:"RenewBuy IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:497,n:"InsuranceDekho IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:498,n:"Riskcovry IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:499,n:"plum Insurance IT",ci:"Pune, Bangalore, Hyderabad",s:"Insurtech IT",t:5},{id:500,n:"Healthifyme IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:5},{id:501,n:"Practo IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HealthTech IT",t:6},{id:502,n:"Portea Medical IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:503,n:"1mg IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT / Pharmacy",t:6},{id:504,n:"PharmEasy IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"HealthTech IT / Pharmacy",t:6},{id:505,n:"Medlife IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:506,n:"MediBuddy IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:507,n:"HealthKart IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:508,n:"Cure.fit IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:509,n:"Mfine IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:510,n:"Niramai Health Analytix",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech AI",t:6},{id:511,n:"SigTuple IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech AI",t:6},{id:512,n:"Tricog Health IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech AI",t:6},{id:513,n:"Nightingales Home Health IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:514,n:"DocEngage IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech SaaS",t:6},{id:515,n:"CureFit IT",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:516,n:"Accenture HealthTech India",ci:"Pune, Bangalore, Hyderabad",s:"HealthTech IT",t:6},{id:517,n:"Intellicheck India",ci:"Pune, Bangalore, Hyderabad",s:"Identity Verification IT",t:6},{id:518,n:"Digilocker IT",ci:"Pune, Bangalore, Hyderabad",s:"GovTech IT",t:6},{id:519,n:"MeitY IT",ci:"Hyderabad",s:"GovTech IT",t:6},{id:520,n:"NIC India",ci:"Pune, Bangalore, Hyderabad",s:"GovTech IT",t:6},{id:521,n:"CSC e-Governance IT",ci:"Pune, Bangalore, Hyderabad",s:"GovTech IT",t:6},{id:522,n:"NeGD IT",ci:"Hyderabad",s:"GovTech IT",t:6},{id:523,n:"NPCI IT (National Payments)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Payments IT",t:6},{id:524,n:"NSDL e-Governance IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:6},{id:525,n:"CDSL IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"BFSI IT",t:6},{id:526,n:"BSE India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Capital Markets IT",t:6},{id:527,n:"NSE India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Capital Markets IT",t:6},{id:528,n:"SEBI IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Regulatory IT",t:6},{id:529,n:"RBI IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Regulatory IT",t:6},{id:530,n:"IRDAI IT",ci:"Hyderabad",s:"Regulatory IT",t:6},{id:531,n:"TRAI IT",ci:"Pune, Bangalore, Hyderabad",s:"Regulatory IT",t:6},{id:532,n:"UIDAI (Aadhar) IT",ci:"Pune, Bangalore, Hyderabad",s:"Identity / GovTech IT",t:6},{id:533,n:"GSTN IT",ci:"Pune, Bangalore, Hyderabad",s:"Tax / GovTech IT",t:6},{id:534,n:"ClearTax IT",ci:"Pune, Bangalore, Hyderabad",s:"Tax / SaaS",t:6},{id:535,n:"Karvy Data Management IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Data Management IT",t:6},{id:536,n:"CAMS IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:6},{id:537,n:"SBICAP IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Financial Services IT",t:6},{id:538,n:"Bombay Stock Exchange IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Capital Markets IT",t:6},{id:539,n:"MCX India IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Capital Markets IT",t:6},{id:540,n:"NCDEX IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Capital Markets IT",t:6},{id:541,n:"iCreate IT",ci:"Pune, Bangalore, Hyderabad",s:"Innovation IT",t:6},{id:542,n:"T-Hub IT",ci:"Hyderabad Incubation",s:"Innovation IT /",t:6},{id:543,n:"NASSCOM IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Industry Body",t:6},{id:544,n:"CII IT Division",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Industry IT",t:6},{id:545,n:"FICCI IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Industry IT",t:6},{id:546,n:"Virtusa Polaris IT",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services",t:6},{id:547,n:"R Systems International",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Product Eng",t:6},{id:548,n:"Subex IT",ci:"Pune, Bangalore, Hyderabad",s:"Telecom IT / Analytics",t:6},{id:549,n:"Sterlite Technologies IT",ci:"Pune, Bangalore, Hyderabad",s:"Networking IT",t:6},{id:550,n:"Tejas Networks IT",ci:"Pune, Bangalore, Hyderabad",s:"Networking IT",t:6},{id:551,n:"Radisys India",ci:"Pune, Bangalore, Hyderabad",s:"Telecom IT",t:6},{id:552,n:"IIIT Hyderabad (Tech Spinoffs)",ci:"Hyderabad",s:"Deep Tech IT",t:6},{id:553,n:"IISc Bangalore (Tech Spinoffs)",ci:"Bangalore",s:"Deep Tech IT",t:6},{id:554,n:"Bangalore Bioinnovation Centre IT",ci:"Bangalore",s:"BioTech IT",t:6},{id:555,n:"Strand Life Sciences IT",ci:"Pune, Bangalore, Hyderabad",s:"BioTech IT",t:6},{id:556,n:"Scitara IT",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:6},{id:557,n:"Aris Global IT",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:6},{id:558,n:"Saama Technologies",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT / AI",t:6},{id:559,n:"Veeva India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences SaaS",t:6},{id:560,n:"Medidata India",ci:"Pune, Bangalore, Hyderabad",s:"Life Sciences IT",t:6},{id:561,n:"OpenEyes Technologies",ci:"Pune, Bangalore, Hyderabad",s:"AR/VR IT",t:6},{id:562,n:"Nreal India (AR Devices)",ci:"Pune, Bangalore, Hyderabad",s:"AR/VR IT",t:6},{id:563,n:"Absentia VR India",ci:"Pune, Bangalore, Hyderabad",s:"VR IT",t:6},{id:564,n:"XR Labs India",ci:"Pune, Bangalore, Hyderabad",s:"AR/VR IT",t:6},{id:565,n:"Meraki IT",ci:"Pune, Bangalore, Hyderabad",s:"Networking IT (Cisco)",t:6},{id:566,n:"Juniper Networks India",ci:"Pune, Bangalore, Hyderabad",s:"Networking IT",t:6},{id:567,n:"Aruba Networks India",ci:"Pune, Bangalore, Hyderabad",s:"Networking IT",t:6},{id:568,n:"Palo Alto Networks India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:569,n:"Fortinet India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:570,n:"Check Point India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:571,n:"McAfee India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Cybersecurity",t:6},{id:572,n:"Symantec India (Broadcom)",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:573,n:"Sophos India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:574,n:"Trend Micro India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:575,n:"CrowdStrike India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / AI",t:6},{id:576,n:"SentinelOne India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / AI",t:6},{id:577,n:"Darktrace India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / AI",t:6},{id:578,n:"Illumio India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:579,n:"Vectra AI India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / AI",t:6},{id:580,n:"Cybereason India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity",t:6},{id:581,n:"Exabeam India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / SIEM",t:6},{id:582,n:"Securonix India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / SIEM",t:6},{id:583,n:"IBM QRadar India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / SIEM",t:6},{id:584,n:"Splunk India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / SIEM",t:6},{id:585,n:"RSA Security India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / IAM",t:6},{id:586,n:"CyberArk India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / PAM",t:6},{id:587,n:"BeyondTrust India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / PAM",t:6},{id:588,n:"Sailpoint India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / IAM",t:6},{id:589,n:"Ping Identity India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / IAM",t:6},{id:590,n:"Okta India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / IAM",t:6},{id:591,n:"Zscaler India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Cloud",t:6},{id:592,n:"Netskope India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Cloud",t:6},{id:593,n:"Cloudflare India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / CDN",t:6},{id:594,n:"Akamai India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"CDN / Cybersecurity",t:6},{id:595,n:"Imperva India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Web",t:6},{id:596,n:"F5 Networks India",ci:"Pune, Bangalore, Hyderabad",s:"Networking / Security IT",t:6},{id:597,n:"Radware India",ci:"Pune, Bangalore, Hyderabad",s:"Networking / Security IT",t:6},{id:598,n:"Barracuda Networks India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Email",t:6},{id:599,n:"Mimecast India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Email",t:6},{id:600,n:"Proofpoint India",ci:"Pune, Bangalore, Hyderabad",s:"Cybersecurity / Email",t:6},{id:601,n:"Infoblox India",ci:"Pune, Bangalore, Hyderabad",s:"DNS / Networking IT",t:7},{id:602,n:"ManageEngine (Zoho)",ci:"Pune, Bangalore, Hyderabad",s:"IT Management SaaS",t:7},{id:603,n:"SolarWinds India",ci:"Pune, Bangalore, Hyderabad",s:"IT Management SaaS",t:7},{id:604,n:"Freshservice India",ci:"Pune, Bangalore, Hyderabad",s:"ITSM SaaS",t:7},{id:605,n:"ServiceNow India",ci:"Pune, Bangalore, Hyderabad",s:"ITSM SaaS",t:7},{id:606,n:"BMC Software India",ci:"Pune, Bangalore, Hyderabad",s:"ITSM / IT Automation",t:7},{id:607,n:"CA Technologies (Broadcom) India",ci:"Pune, Bangalore, Hyderabad",s:"IT Management",t:7},{id:608,n:"Micro Focus India",ci:"Pune, Bangalore, Hyderabad",s:"IT Management / Security",t:7},{id:609,n:"Compuware India",ci:"Pune, Bangalore, Hyderabad",s:"Application Management",t:7},{id:610,n:"Dynatrace India",ci:"Pune, Bangalore, Hyderabad",s:"APM / Observability",t:7},{id:611,n:"New Relic India",ci:"Pune, Bangalore, Hyderabad",s:"APM / Observability",t:7},{id:612,n:"AppDynamics India (Cisco)",ci:"Pune, Bangalore, Hyderabad",s:"APM / Observability",t:7},{id:613,n:"Datadog India",ci:"Pune, Bangalore, Hyderabad",s:"Monitoring / Cloud",t:7},{id:614,n:"Elastic India",ci:"Pune, Bangalore, Hyderabad",s:"Search / Analytics IT",t:7},{id:615,n:"Grafana Labs India",ci:"Pune, Bangalore, Hyderabad",s:"Observability / IT",t:7},{id:616,n:"HashiCorp India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Cloud IT",t:7},{id:617,n:"Terraform India (HashiCorp)",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / IaC",t:7},{id:618,n:"Puppet India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / IT Automation",t:7},{id:619,n:"Chef Software India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / IT Automation",t:7},{id:620,n:"Ansible India (Red Hat)",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / IT Automation",t:7},{id:621,n:"Red Hat India",ci:"Pune, Bangalore, Hyderabad",s:"Open Source / IT",t:7},{id:622,n:"SUSE India",ci:"Pune, Bangalore, Hyderabad",s:"Linux / IT",t:7},{id:623,n:"Canonical (Ubuntu) India",ci:"Pune, Bangalore, Hyderabad",s:"Linux / IT",t:7},{id:624,n:"VMware India",ci:"Pune, Bangalore, Hyderabad",s:"Virtualization / Cloud IT",t:7},{id:625,n:"Nutanix India",ci:"Pune, Bangalore, Hyderabad",s:"HCI / Cloud IT",t:7},{id:626,n:"Pure Storage India",ci:"Pune, Bangalore, Hyderabad",s:"Storage IT",t:7},{id:627,n:"NetApp India",ci:"Pune, Bangalore, Hyderabad",s:"Storage IT",t:7},{id:628,n:"Hitachi Vantara India",ci:"Pune, Bangalore, Hyderabad",s:"Storage / IT",t:7},{id:629,n:"Western Digital India",ci:"Pune, Bangalore, Hyderabad",s:"Storage / IT",t:7},{id:630,n:"Seagate India",ci:"Pune, Bangalore, Hyderabad",s:"Storage / IT",t:7},{id:631,n:"Veeam India",ci:"Pune, Bangalore, Hyderabad",s:"Backup / Data Protection IT",t:7},{id:632,n:"Commvault India",ci:"Pune, Bangalore, Hyderabad",s:"Backup / Data Protection IT",t:7},{id:633,n:"Veritas Technologies India",ci:"Pune, Bangalore, Hyderabad",s:"Data Management IT",t:7},{id:634,n:"Rubrik India",ci:"Pune, Bangalore, Hyderabad",s:"Data Protection IT / Cloud",t:7},{id:635,n:"Cohesity India",ci:"Pune, Bangalore, Hyderabad",s:"Data Management / Cloud",t:7},{id:636,n:"Informatica India",ci:"Pune, Bangalore, Hyderabad",s:"Data Integration IT",t:7},{id:637,n:"Talend India",ci:"Pune, Bangalore, Hyderabad",s:"Data Integration IT",t:7},{id:638,n:"MuleSoft India (Salesforce)",ci:"Pune, Bangalore, Hyderabad",s:"Integration Platform IT",t:7},{id:639,n:"Boomi India",ci:"Pune, Bangalore, Hyderabad",s:"Integration Platform IT",t:7},{id:640,n:"TIBCO India",ci:"Pune, Bangalore, Hyderabad",s:"Integration / Analytics IT",t:7},{id:641,n:"Informatica PowerCenter India",ci:"Pune, Bangalore, Hyderabad",s:"Data Integration IT",t:7},{id:642,n:"Snaplogic India",ci:"Pune, Bangalore, Hyderabad",s:"Integration Platform IT",t:7},{id:643,n:"Attunity India (Qlik)",ci:"Pune, Bangalore, Hyderabad",s:"Data Integration IT",t:7},{id:644,n:"Qlik India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:645,n:"Tableau India (Salesforce)",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:646,n:"Power BI India (Microsoft)",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:647,n:"MicroStrategy India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:648,n:"Looker India (Google)",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:649,n:"ThoughtSpot India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / AI IT",t:7},{id:650,n:"Sisense India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:651,n:"Domo India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / BI IT",t:7},{id:652,n:"Snowflake India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud Data Warehouse",t:7},{id:653,n:"Databricks India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud Data / AI",t:7},{id:654,n:"Palantir India",ci:"Pune, Bangalore, Hyderabad",s:"Data Analytics / AI IT",t:7},{id:655,n:"C3.ai India",ci:"Pune, Bangalore, Hyderabad",s:"AI / Enterprise IT",t:7},{id:656,n:"DataRobot India",ci:"Pune, Bangalore, Hyderabad",s:"AI / ML IT",t:7},{id:657,n:"H2O.ai India",ci:"Pune, Bangalore, Hyderabad",s:"AI / ML IT",t:7},{id:658,n:"Alteryx India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / Data IT",t:7},{id:659,n:"RapidMiner India",ci:"Pune, Bangalore, Hyderabad",s:"AI / ML IT",t:7},{id:660,n:"KNIME India",ci:"Pune, Bangalore, Hyderabad",s:"AI / Data Science IT",t:7},{id:661,n:"SAS India",ci:"Pune, Bangalore, Hyderabad",s:"Analytics / AI IT",t:7},{id:662,n:"SPSS India (IBM)",ci:"Pune, Bangalore, Hyderabad",s:"Statistics / Analytics IT",t:7},{id:663,n:"Teradata India",ci:"Pune, Bangalore, Hyderabad",s:"Data Warehouse IT",t:7},{id:664,n:"Greenplum India (VMware)",ci:"Pune, Bangalore, Hyderabad",s:"Data Warehouse IT",t:7},{id:665,n:"Vertica India (Micro Focus)",ci:"Pune, Bangalore, Hyderabad",s:"Data Warehouse IT",t:7},{id:666,n:"MemSQL India (SingleStore)",ci:"Pune, Bangalore, Hyderabad",s:"Database IT",t:7},{id:667,n:"MongoDB India",ci:"Pune, Bangalore, Hyderabad",s:"Database / IT",t:7},{id:668,n:"Redis India",ci:"Pune, Bangalore, Hyderabad",s:"Database / IT",t:7},{id:669,n:"Couchbase India",ci:"Pune, Bangalore, Hyderabad",s:"Database / IT",t:7},{id:670,n:"Cassandra (DataStax India)",ci:"Pune, Bangalore, Hyderabad",s:"Database / IT",t:7},{id:671,n:"Cockroach Labs India",ci:"Pune, Bangalore, Hyderabad",s:"Database / IT",t:7},{id:672,n:"PlanetScale India",ci:"Pune, Bangalore, Hyderabad",s:"Database / Cloud IT",t:7},{id:673,n:"Neo4j India",ci:"Pune, Bangalore, Hyderabad",s:"Graph Database IT",t:7},{id:674,n:"Aerospike India",ci:"Pune, Bangalore, Hyderabad",s:"Real-time Database IT",t:7},{id:675,n:"Firebolt India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud Analytics IT",t:7},{id:676,n:"Dremio India",ci:"Pune, Bangalore, Hyderabad",s:"Data Lake IT",t:7},{id:677,n:"Starburst India",ci:"Pune, Bangalore, Hyderabad",s:"Data Lake IT",t:7},{id:678,n:"Cloudera India",ci:"Pune, Bangalore, Hyderabad",s:"Big Data / Cloud IT",t:7},{id:679,n:"Hortonworks India (Cloudera)",ci:"Pune, Bangalore, Hyderabad",s:"Big Data / Hadoop IT",t:7},{id:680,n:"MapR Technologies India",ci:"Pune, Bangalore, Hyderabad",s:"Big Data IT",t:7},{id:681,n:"Pivotal India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud / DevOps IT",t:7},{id:682,n:"Apigee India (Google Cloud)",ci:"Pune, Bangalore, Hyderabad",s:"API Management IT",t:7},{id:683,n:"Kong India",ci:"Pune, Bangalore, Hyderabad",s:"API Management IT",t:7},{id:684,n:"Apiary India (Oracle)",ci:"Pune, Bangalore, Hyderabad",s:"API Management IT",t:7},{id:685,n:"Postman India",ci:"Pune, Bangalore, Hyderabad",s:"API Dev Tools IT",t:7},{id:686,n:"Swagger India (SmartBear)",ci:"Pune, Bangalore, Hyderabad",s:"API Dev Tools IT",t:7},{id:687,n:"GitHub India (Microsoft)",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Code Collaboration",t:7},{id:688,n:"GitLab India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Code Collaboration",t:7},{id:689,n:"Atlassian India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Project Tools",t:7},{id:690,n:"JFrog India",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Binary Mgmt",t:7},{id:691,n:"Sonarqube India (SonarSource)",ci:"Pune, Bangalore, Hyderabad",s:"DevOps / Code Quality",t:7},{id:692,n:"Checkmarx India",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps IT",t:7},{id:693,n:"Veracode India",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps IT",t:7},{id:694,n:"Snyk India",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps IT",t:7},{id:695,n:"WhiteSource (Mend) India",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps / SCA IT",t:7},{id:696,n:"BlackDuck India (Synopsys)",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps / SCA IT",t:7},{id:697,n:"Micro Focus Fortify India",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps / SAST IT",t:7},{id:698,n:"Coverity India (Synopsys)",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps / SAST IT",t:7},{id:699,n:"Klocwork India (Perforce)",ci:"Pune, Bangalore, Hyderabad",s:"DevSecOps / SAST IT",t:7},{id:700,n:"Parasoft India",ci:"Pune, Bangalore, Hyderabad",s:"Testing / DevOps IT",t:7},{id:701,n:"Ranorex India",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:702,n:"TestComplete India (SmartBear)",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:703,n:"Micro Focus UFT India",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:704,n:"Selenium India (Open Source)",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:705,n:"Appium India (Open Source)",ci:"Pune, Bangalore, Hyderabad",s:"Mobile Test Automation IT",t:8},{id:706,n:"Katalon Studio India",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:707,n:"TestRail India (Gurock/Idera)",ci:"Pune, Bangalore, Hyderabad",s:"Test Management IT",t:8},{id:708,n:"Zephyr India (SmartBear)",ci:"Pune, Bangalore, Hyderabad",s:"Test Management IT",t:8},{id:709,n:"Tricentis India",ci:"Pune, Bangalore, Hyderabad",s:"Test Automation IT",t:8},{id:710,n:"Mabl India",ci:"Pune, Bangalore, Hyderabad",s:"AI Test Automation IT",t:8},{id:711,n:"Functionize India",ci:"Pune, Bangalore, Hyderabad",s:"AI Test Automation IT",t:8},{id:712,n:"Perfecto India (Perforce)",ci:"Pune, Bangalore, Hyderabad",s:"Mobile Testing IT",t:8},{id:713,n:"Sauce Labs India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud Testing IT",t:8},{id:714,n:"LambdaTest India",ci:"Pune, Bangalore, Hyderabad",s:"Cloud Testing IT",t:8},{id:715,n:"Experitest India",ci:"Pune, Bangalore, Hyderabad",s:"Mobile Testing IT",t:8},{id:716,n:"Pagerduty India",ci:"Pune, Bangalore, Hyderabad",s:"Incident Management IT",t:8},{id:717,n:"OpsGenie India (Atlassian)",ci:"Pune, Bangalore, Hyderabad",s:"Incident Management IT",t:8},{id:718,n:"VictorOps India (Splunk)",ci:"Pune, Bangalore, Hyderabad",s:"Incident Management IT",t:8},{id:719,n:"Freshstatus India",ci:"Pune, Bangalore, Hyderabad",s:"Status Page IT",t:8},{id:720,n:"StatusPage India (Atlassian)",ci:"Pune, Bangalore, Hyderabad",s:"Status Page IT",t:8},{id:721,n:"Zendesk India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / Help Desk IT",t:8},{id:722,n:"Freshdesk India",ci:"Pune, Bangalore, Hyderabad",s:"Help Desk / CRM IT",t:8},{id:723,n:"Salesforce India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / SaaS IT",t:8},{id:724,n:"HubSpot India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / Marketing IT",t:8},{id:725,n:"Pipedrive India",ci:"Pune, Bangalore, Hyderabad",s:"CRM IT",t:8},{id:726,n:"Creatio India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / BPM IT",t:8},{id:727,n:"SugarCRM India",ci:"Pune, Bangalore, Hyderabad",s:"CRM IT",t:8},{id:728,n:"Microsoft Dynamics India",ci:"Pune, Bangalore, Hyderabad",s:"CRM / ERP IT",t:8},{id:729,n:"Netsuite India (Oracle)",ci:"Pune, Bangalore, Hyderabad",s:"ERP / Cloud IT",t:8},{id:730,n:"Workday India",ci:"Pune, Bangalore, Hyderabad",s:"HCM / Finance SaaS",t:8},{id:731,n:"SuccessFactors India (SAP)",ci:"Pune, Bangalore, Hyderabad",s:"HCM SaaS",t:8},{id:732,n:"Ceridian India",ci:"Pune, Bangalore, Hyderabad",s:"HCM / Payroll IT",t:8},{id:733,n:"ADP India",ci:"Pune, Bangalore, Hyderabad",s:"Payroll / HCM IT",t:8},{id:734,n:"Paycom India",ci:"Pune, Bangalore, Hyderabad",s:"HCM / Payroll IT",t:8},{id:735,n:"Cornerstone OnDemand India",ci:"Pune, Bangalore, Hyderabad",s:"Learning / Talent IT",t:8},{id:736,n:"SumTotal India",ci:"Pune, Bangalore, Hyderabad",s:"Learning / HCM IT",t:8},{id:737,n:"Saba Software India",ci:"Pune, Bangalore, Hyderabad",s:"Learning / Talent IT",t:8},{id:738,n:"Skillsoft India",ci:"Pune, Bangalore, Hyderabad",s:"Learning IT / EdTech",t:8},{id:739,n:"Coursera India",ci:"Pune, Bangalore, Hyderabad",s:"EdTech IT",t:8},{id:740,n:"Udemy India",ci:"Pune, Bangalore, Hyderabad",s:"EdTech IT",t:8},{id:741,n:"Pluralsight India",ci:"Pune, Bangalore, Hyderabad",s:"Tech EdTech IT",t:8},{id:742,n:"LinkedIn Learning India",ci:"Pune, Bangalore, Hyderabad",s:"Professional EdTech IT",t:8},{id:743,n:"O'Reilly Media India",ci:"Pune, Bangalore, Hyderabad",s:"Tech EdTech IT",t:8},{id:744,n:"Packt Publishing India",ci:"Pune, Bangalore, Hyderabad",s:"Tech EdTech IT",t:8},{id:745,n:"Apress India",ci:"Pune, Bangalore, Hyderabad",s:"Tech EdTech IT",t:8},{id:746,n:"Cognixia India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:747,n:"MindsMapped India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:748,n:"Besant Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:749,n:"Edureka India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training / EdTech",t:8},{id:750,n:"KnowledgeHut India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:751,n:"Intellipaat India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training / EdTech",t:8},{id:752,n:"Jigsaw Academy India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training / Analytics",t:8},{id:753,n:"Great Learning India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training / EdTech",t:8},{id:754,n:"Henry Harvin Education India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:755,n:"Techcanvass India",ci:"Pune, Bangalore, Hyderabad",s:"IT Training",t:8},{id:756,n:"Maven Silicon India",ci:"Pune, Bangalore, Hyderabad",s:"VLSI Training / IT",t:8},{id:757,n:"VLSI Guru India",ci:"Pune, Bangalore, Hyderabad",s:"VLSI Training / IT",t:8},{id:758,n:"Sankhya Technologies",ci:"Pune, Bangalore, Hyderabad",s:"Embedded IT / Training",t:8},{id:759,n:"Canarys Automations",ci:"Pune, Bangalore, Hyderabad",s:"IT Automation / Services",t:8},{id:760,n:"Incedo Inc",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Analytics",t:8},{id:761,n:"Agiliad Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:762,n:"Coda Global IT",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:763,n:"Solveda India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / ERP",t:8},{id:764,n:"Embitel Technologies",ci:"Pune, Bangalore, Hyderabad",s:"Embedded / Automotive IT",t:8},{id:765,n:"eInfochips India",ci:"Pune, Bangalore, Hyderabad",s:"Embedded / IoT IT",t:8},{id:766,n:"Mistral Solutions",ci:"Pune, Bangalore, Hyderabad",s:"Embedded / Defence IT",t:8},{id:767,n:"Calma Tech India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:768,n:"Claymation India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Multimedia",t:8},{id:769,n:"Vrinsoft Technology",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile App",t:8},{id:770,n:"Sphinx Solutions",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"IT Services / Mobile App",t:8},{id:771,n:"Hidden Brains India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile App",t:8},{id:772,n:"Bacancy Technology India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Web Dev",t:8},{id:773,n:"Mindinventory India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile App",t:8},{id:774,n:"Appinventiv India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile App",t:8},{id:775,n:"ValueCoders India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Web Dev",t:8},{id:776,n:"Tatvasoft India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Product Dev",t:8},{id:777,n:"Solulab India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Blockchain",t:8},{id:778,n:"LeewayHertz India",ci:"Pune, Bangalore, Hyderabad",s:"AI / Blockchain IT",t:8},{id:779,n:"Kellton Tech India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Digital",t:8},{id:780,n:"Robosoft Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile",t:8},{id:781,n:"Konstant Infosolutions",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile",t:8},{id:782,n:"Xorbit India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:783,n:"Aress Software",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:784,n:"Techahead India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile",t:8},{id:785,n:"Focaloid Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Product Dev",t:8},{id:786,n:"Softura India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:787,n:"Oodles Technologies India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / AI",t:8},{id:788,n:"Rapidops India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Digital",t:8},{id:789,n:"Infograins India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Blockchain",t:8},{id:790,n:"Protonshub Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services",t:8},{id:791,n:"Clarion Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Web Dev",t:8},{id:792,n:"SilverTouch Technologies",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Mobile",t:8},{id:793,n:"Synsoft Global",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Digital",t:8},{id:794,n:"Biz4Group India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / AI",t:8},{id:795,n:"Webguru Infosystems",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Web Dev",t:8},{id:796,n:"iMark Infotech India",ci:"Pune, Bangalore, Hyderabad",s:"IT Services / Digital Mktg",t:8},{id:797,n:"PageTraffic India",ci:"Pune, Bangalore, Hyderabad",s:"Digital Marketing IT",t:8},{id:798,n:"Techmagnate India",ci:"Pune, Bangalore, Hyderabad",s:"Digital Marketing IT",t:8},{id:799,n:"WATConsult India",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Digital Marketing IT",t:8},{id:800,n:"iProspect India (Dentsu)",ci:"Pune, Bangalore, Hyderabad, Mumbai",s:"Digital Marketing IT",t:8}];
+
+// Extra curated startups
+const STARTUPS_EXTRA = [
+  {id:9001,n:'Druva',ci:'Pune, Bangalore',s:'SaaS / Data Protection',t:9},
+  {id:9002,n:'Icertis',ci:'Pune',s:'SaaS / Contract Mgmt',t:9},
+  {id:9003,n:'Pubmatic',ci:'Pune',s:'AdTech / SaaS',t:9},
+  {id:9004,n:'KPIT Technologies',ci:'Pune, Bangalore',s:'Automotive IT / EV',t:9},
+  {id:9005,n:'Cummins IT India',ci:'Pune',s:'Engineering / ERP',t:9},
+  {id:9006,n:'Bajaj Finserv IT',ci:'Pune',s:'Fintech / BFSI IT',t:9},
+  {id:9007,n:'Barclays Tech Centre India',ci:'Pune',s:'BFSI IT',t:9},
+  {id:9008,n:'HSBC Technology India',ci:'Pune, Hyderabad',s:'BFSI IT',t:9},
+  {id:9009,n:'Deutsche Bank Tech India',ci:'Pune, Bangalore',s:'BFSI IT',t:9},
+  {id:9010,n:'JPMorgan Chase India',ci:'Pune, Bangalore, Mumbai',s:'BFSI IT',t:9},
+  {id:9011,n:'Cybage Software',ci:'Pune',s:'IT Services / Product',t:9},
+  {id:9012,n:'Nihilent Technologies',ci:'Pune',s:'IT Consulting / Analytics',t:9},
+  {id:9013,n:'Amdocs India',ci:'Pune, Bangalore, Hyderabad',s:'Telecom IT / BSS',t:9},
+  {id:9014,n:'Siemens Technology India',ci:'Pune, Bangalore',s:'Engineering / IoT',t:9},
+  {id:9015,n:'Qualys India',ci:'Pune, Bangalore',s:'Cybersecurity / SaaS',t:9},
+  {id:9016,n:'Sprinklr India',ci:'Pune, Bangalore',s:'CXM / SaaS',t:9},
+  {id:9017,n:'Whatfix',ci:'Bangalore',s:'SaaS / Digital Adoption',t:9},
+  {id:9018,n:'Unacademy',ci:'Bangalore',s:'EdTech',t:9},
+  {id:9019,n:'Groww',ci:'Bangalore',s:'Fintech / Investment',t:9},
+  {id:9020,n:'Razorpay',ci:'Bangalore',s:'Fintech / Payments',t:9},
+  {id:9021,n:'Postman',ci:'Bangalore',s:'SaaS / API Dev',t:9},
+  {id:9022,n:'slice',ci:'Bangalore',s:'Fintech / Neo-bank',t:9},
+  {id:9023,n:'Chargebee',ci:'Hyderabad, Bangalore',s:'SaaS / Billing',t:9},
+  {id:9024,n:'Zoho Corp',ci:'Hyderabad, Pune',s:'SaaS / CRM / ERP',t:9},
+  {id:9025,n:'Freshworks',ci:'Hyderabad, Bangalore',s:'SaaS / CRM',t:9},
+  {id:9026,n:'Darwinbox',ci:'Hyderabad',s:'HR Tech / SaaS',t:9},
+  {id:9027,n:'Ola (ANI Technologies)',ci:'Bangalore, Hyderabad',s:'Mobility / ML',t:9},
+  {id:9028,n:'Meesho',ci:'Bangalore',s:'E-commerce / Social',t:9},
+  {id:9029,n:'Nykaa IT',ci:'Mumbai, Bangalore',s:'E-commerce / D2C IT',t:9},
+  {id:9030,n:'Delhivery',ci:'Hyderabad, Bangalore',s:'Logistics IT',t:9},
+  {id:9031,n:'Urban Company',ci:'Bangalore, Hyderabad',s:'HyperLocal / Platform',t:9},
+  {id:9032,n:'Netskope India',ci:'Bangalore, Hyderabad',s:'Cybersecurity / SASE',t:9},
+  {id:9033,n:'Hasura',ci:'Hyderabad, Bangalore',s:'Backend / GraphQL SaaS',t:9},
+  {id:9034,n:'Veritas India',ci:'Pune',s:'Data Management',t:9},
+  {id:9035,n:'Allscripts India',ci:'Pune, Bangalore',s:'HealthTech / EHR',t:9},
+  {id:9036,n:'Garmin India',ci:'Pune',s:'GPS / Embedded',t:9},
+  {id:9037,n:'Eaton India Innovation Center',ci:'Pune',s:'Engineering / IoT',t:9},
+  {id:9038,n:'Entrust Datacard India',ci:'Pune',s:'Security / Identity',t:9},
+  {id:9039,n:'Atos Syntel',ci:'Pune, Mumbai',s:'IT Services / Digital',t:9},
+  {id:9040,n:'Akamai Technologies India',ci:'Pune, Bangalore',s:'CDN / Cybersecurity',t:9},
+];
+
+const STARTUPS_LIST = [...CM.filter(c=>c.t>=5), ...STARTUPS_EXTRA];
+
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set: (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let SHEET_URL = LS.get('jhp_sheet_url') || '';
+let entries   = LS.get('jh_pro_v1') || [];
+let clData    = LS.get('jh_cl_v1')  || {};
+let stData    = LS.get('jh_st_v1')  || {};
+
+let editingId = null, viewingId = null;
+let statusFilter = 'all', searchQ = '', currentView = 'table', currentTab = 'tracker';
+let fSource = '', fStatus = 'applied', fState = {};
+
+const SM = {
+  applied:   {label:'Applied',        cls:'badge-applied'},
+  followup:  {label:'Follow-Up Sent', cls:'badge-followup'},
+  interview: {label:'Interview',      cls:'badge-interview'},
+  offered:   {label:'Offered',        cls:'badge-offered'},
+  rejected:  {label:'Rejected',       cls:'badge-rejected'},
+  ghosted:   {label:'Ghosted',        cls:'badge-ghosted'},
+};
+const SRC = {
+  referral:{label:'Referral',   cls:'src-referral',icon:'👥'},
+  cold:    {label:'Cold Mail',  cls:'src-cold',    icon:'✉️'},
+  inbound: {label:'Got a Call', cls:'src-inbound', icon:'📞'},
+  portal:  {label:'Job Portal', cls:'src-portal',  icon:'🌐'},
+};
+
+// ══════════════════════════════════════════════════════════════
+//  GOOGLE SHEETS API
+// ══════════════════════════════════════════════════════════════
+function setSyncStatus(state, msg) {
+  const pill = document.getElementById('sync-pill');
+  const dot  = document.getElementById('sync-dot');
+  const lbl  = document.getElementById('sync-label');
+  pill.className = 'sync-pill ' + state;
+  dot.className  = 'sync-dot ' + (state==='ok'?'green':state==='err'?'red':state==='loading'?'pulse yellow':'yellow');
+  lbl.textContent = msg;
+}
+
+async function sheetPost(body) {
+  if (!SHEET_URL) return null;
+  try {
+    setSyncStatus('loading','Syncing...');
+    const r = await fetch(SHEET_URL, {
+      method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    setSyncStatus('ok','Synced to Google Sheets ✓');
+    return d;
+  } catch(e) {
+    setSyncStatus('err', 'Sheets error — saved locally');
+    return null;
+  }
+}
+
+async function sheetGet(params) {
+  if (!SHEET_URL) return null;
+  try {
+    const url = SHEET_URL + '?' + new URLSearchParams(params).toString();
+    const r = await fetch(url, { redirect: 'follow' });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return d;
+  } catch { return null; }
+}
+
+async function loadFromSheets() {
+  if (!SHEET_URL) { setSyncStatus('local','Local Mode — Setup Sheets ↑'); return; }
+  setSyncStatus('loading','Loading from Sheets...');
+  const d = await sheetGet({action:'getAll'});
+  if (!d) return;
+  if (d.entries) { entries = d.entries; LS.set('jh_pro_v1', entries); }
+  if (d.outreach) { clData = d.outreach; LS.set('jh_cl_v1', clData); }
+  if (d.startupOutreach) { stData = d.startupOutreach; LS.set('jh_st_v1', stData); }
+  setSyncStatus('ok','Synced to Google Sheets ✓');
+  render();
+  renderList('cl');
+  renderList('st');
+}
+
+async function saveSheetUrl() {
+  const url = document.getElementById('sheets-url').value.trim();
+  const res = document.getElementById('test-result');
+  if (!url) { res.textContent='❌ Please enter a URL'; res.style.color='#f87171'; return; }
+  res.textContent='⏳ Testing connection...'; res.style.color='#fcd34d';
+  SHEET_URL = url;
+  LS.set('jhp_sheet_url', url);
+  const d = await sheetGet({action:'getAll'});
+  if (d) {
+    res.textContent='✅ Connected! Loading your data...'; res.style.color='#34d399';
+    toast('Connected to Google Sheets!','✅');
+    await loadFromSheets();
+    closeOverlay('modal-config');
+  } else {
+    res.textContent='❌ Connection failed — check URL and permissions'; res.style.color='#f87171';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TRACKER CRUD
+// ══════════════════════════════════════════════════════════════
+function pickSource(s) {
+  fSource = s;
+  document.querySelectorAll('.source-pill').forEach(p => {
+    p.className='source-pill'; if(p.dataset.src===s) p.className=`source-pill sel-${s}`;
+  });
+  document.getElementById('inbound-section').classList.toggle('hidden',s!=='inbound');
+  document.getElementById('referral-section').classList.toggle('hidden',s!=='referral');
+}
+function pickStatus(s) {
+  fStatus = s;
+  document.querySelectorAll('.status-pill').forEach(p => {
+    p.className='status-pill'; if(p.dataset.st===s) p.className=`status-pill sel-${s}`;
+  });
+}
+function toggleF(id) {
+  fState[id]=!fState[id];
+  document.getElementById(id).classList.toggle('on',fState[id]);
+  if(id==='f-followup-tog'){
+    document.getElementById('followup-fields').classList.toggle('hidden',!fState[id]);
+    document.getElementById('f-followup-sub').textContent=fState[id]?'Sent ✓':'Not sent yet';
+  }
+  if(id==='f-interview-tog'){
+    document.getElementById('interview-fields').classList.toggle('hidden',!fState[id]);
+    document.getElementById('f-interview-sub').textContent=fState[id]?'Scheduled ✓':'Not scheduled';
+  }
+}
+function setVal(id,v){const e=document.getElementById(id);if(e&&v!==undefined)e.value=v||'';}
+function getVal(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+
+function openAdd() {
+  editingId=null;
+  document.getElementById('add-title').textContent='Add Company';
+  ['f-company','f-role','f-location','f-hr-name','f-hr-email','f-hr-linkedin','f-hr-phone',
+   'f-caller-number','f-call-summary','f-referred-by','f-notes','f-followup-note','f-interview-link']
+    .forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('f-date-applied').value=new Date().toISOString().split('T')[0];
+  ['f-call-date','f-referral-date','f-followup-date','f-interview-dt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  fSource='';fStatus='applied';fState={'f-followup-tog':false,'f-interview-tog':false};
+  document.querySelectorAll('.source-pill').forEach(p=>p.className='source-pill');
+  document.querySelectorAll('.status-pill').forEach(p=>p.className='status-pill');
+  document.querySelector('.status-pill[data-st="applied"]').className='status-pill sel-applied';
+  ['f-followup-tog','f-interview-tog'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('followup-fields').classList.add('hidden');
+  document.getElementById('interview-fields').classList.add('hidden');
+  document.getElementById('inbound-section').classList.add('hidden');
+  document.getElementById('referral-section').classList.add('hidden');
+  document.getElementById('f-followup-sub').textContent='Not sent yet';
+  document.getElementById('f-interview-sub').textContent='Not scheduled';
+  openOverlay('modal-add');
+}
+
+function openEdit(id) {
+  const e=entries.find(x=>String(x.id)===String(id));
+  if(!e)return;
+  editingId=id; closeOverlay('modal-detail');
+  document.getElementById('add-title').textContent='Edit Entry';
+  ['company','role','location','notice','dateApplied','hrName','hrEmail','hrLinkedin','hrPhone',
+   'callerNumber','callDate','callSummary','referredBy','referralDate','notes',
+   'followupDate','followupMethod','followupNote','interviewDt','interviewRound','interviewMode','interviewLink']
+    .forEach(k => setVal('f-'+k.replace(/([A-Z])/g,'-$1').toLowerCase(), e[k]));
+  fSource=e.source||''; fStatus=e.status||'applied';
+  fState['f-followup-tog']=!!e.followupSent; fState['f-interview-tog']=!!e.interviewScheduled;
+  document.querySelectorAll('.source-pill').forEach(p=>{p.className='source-pill';if(p.dataset.src===fSource)p.className=`source-pill sel-${fSource}`;});
+  document.querySelectorAll('.status-pill').forEach(p=>{p.className='status-pill';if(p.dataset.st===fStatus)p.className=`status-pill sel-${fStatus}`;});
+  ['f-followup-tog','f-interview-tog'].forEach(id=>{
+    document.getElementById(id).classList.toggle('on',fState[id]);
+  });
+  document.getElementById('followup-fields').classList.toggle('hidden',!fState['f-followup-tog']);
+  document.getElementById('interview-fields').classList.toggle('hidden',!fState['f-interview-tog']);
+  document.getElementById('inbound-section').classList.toggle('hidden',fSource!=='inbound');
+  document.getElementById('referral-section').classList.toggle('hidden',fSource!=='referral');
+  document.getElementById('f-followup-sub').textContent=fState['f-followup-tog']?'Sent ✓':'Not sent yet';
+  document.getElementById('f-interview-sub').textContent=fState['f-interview-tog']?'Scheduled ✓':'Not scheduled';
+  openOverlay('modal-add');
+}
+
+async function saveEntry() {
+  const company=getVal('f-company');
+  if(!company){toast('Company name required!','❌');return;}
+  const btn=document.getElementById('btn-save-entry');
+  btn.innerHTML='<span class="saving-ring"></span> Saving...'; btn.disabled=true;
+  const entry={
+    id: editingId||Date.now(), company, source:fSource, status:fStatus,
+    role:getVal('f-role'), location:getVal('f-location'), notice:getVal('f-notice'),
+    dateApplied:getVal('f-date-applied'), hrName:getVal('f-hr-name'), hrEmail:getVal('f-hr-email'),
+    hrLinkedin:getVal('f-hr-linkedin'), hrPhone:getVal('f-hr-phone'),
+    callerNumber:getVal('f-caller-number'), callDate:getVal('f-call-date'), callSummary:getVal('f-call-summary'),
+    referredBy:getVal('f-referred-by'), referralDate:getVal('f-referral-date'),
+    followupSent:fState['f-followup-tog'], followupDate:getVal('f-followup-date'),
+    followupMethod:getVal('f-followup-method'), followupNote:getVal('f-followup-note'),
+    interviewScheduled:fState['f-interview-tog'], interviewDt:getVal('f-interview-dt'),
+    interviewRound:getVal('f-interview-round'), interviewMode:getVal('f-interview-mode'),
+    interviewLink:getVal('f-interview-link'), notes:getVal('f-notes'),
+    updatedAt:new Date().toISOString()
+  };
+  if(editingId) entries=entries.map(e=>String(e.id)===String(editingId)?entry:e);
+  else entries.unshift(entry);
+  LS.set('jh_pro_v1',entries);
+  await sheetPost({action:'saveEntry',entry});
+  btn.innerHTML='💾 Save Entry'; btn.disabled=false;
+  toast(editingId?'Updated ✓':'Added ✓','✅');
+  closeOverlay('modal-add'); render();
+}
+
+async function deleteEntry(id) {
+  if(!confirm('Delete this entry?'))return;
+  entries=entries.filter(e=>String(e.id)!==String(id));
+  LS.set('jh_pro_v1',entries);
+  await sheetPost({action:'deleteEntry',id});
+  render(); toast('Deleted','🗑️');
+}
+
+function editFromDetail(){openEdit(viewingId);}
+
+function openDetail(id) {
+  const e=entries.find(x=>String(x.id)===String(id));
+  if(!e)return; viewingId=id;
+  document.getElementById('dv-title').textContent=e.company;
+  document.getElementById('dv-role').textContent=e.role||'';
+  const sm=SM[e.status]||SM.applied, src=SRC[e.source]||{};
+  const srcBadge = e.source ? '<span class="source-badge src-'+e.source+'">'+(src.icon||'')+' '+(src.label||e.source)+'</span>' : '—';
+  const hrBlock = (e.hrName||e.hrEmail) ?
+    '<div><div class="section-label">HR Contact</div><div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Name</div><div class="dv">'+(e.hrName||'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Email</div><div class="dv"><a href="mailto:'+e.hrEmail+'">'+(e.hrEmail||'—')+'</a></div></div>' +
+      (e.hrLinkedin?'<div class="detail-item full"><div class="dl">LinkedIn</div><div class="dv"><a href="'+e.hrLinkedin+'" target="_blank">'+e.hrLinkedin+'</a></div></div>':'') +
+    '</div></div>' : '';
+  const intBlock = e.interviewScheduled ?
+    '<div><div class="section-label">Interview</div><div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Date/Time</div><div class="dv">'+(e.interviewDt?new Date(e.interviewDt).toLocaleString('en-IN'):'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Round</div><div class="dv">'+(e.interviewRound||'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Mode</div><div class="dv">'+(e.interviewMode||'—')+'</div></div>' +
+      (e.interviewLink?'<div class="detail-item full"><div class="dl">Link</div><div class="dv"><a href="'+e.interviewLink+'" target="_blank">'+e.interviewLink+'</a></div></div>':'') +
+    '</div></div>' : '';
+  const notesBlock = e.notes ?
+    '<div><div class="section-label">Notes</div><div style="font-size:13px;color:var(--muted2);background:var(--surface2);border-radius:8px;padding:10px 13px;line-height:1.6">'+e.notes+'</div></div>' : '';
+
+  document.getElementById('detail-body').innerHTML =
+    '<div><div class="section-label">Overview</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-item"><div class="dl">Status</div><div class="dv"><span class="badge '+sm.cls+'">'+sm.label+'</span></div></div>' +
+      '<div class="detail-item"><div class="dl">Source</div><div class="dv">'+srcBadge+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Location</div><div class="dv">'+(e.location||'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Notice</div><div class="dv">'+(e.notice||'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Date Applied</div><div class="dv">'+(e.dateApplied?fmt(e.dateApplied):'—')+'</div></div>' +
+      '<div class="detail-item"><div class="dl">Follow-up</div><div class="dv">'+(e.followupSent?'✅ Sent ('+e.followupMethod+')':'Not sent')+'</div></div>' +
+    '</div></div>' +
+    hrBlock + intBlock + notesBlock;
+  openOverlay('modal-detail');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  OUTREACH TOGGLES (Company Lists)
+// ══════════════════════════════════════════════════════════════
+async function toggleOutreach(listKey, id, field) {
+  const store = listKey==='cl' ? clData : stData;
+  const lsKey = listKey==='cl' ? 'jh_cl_v1' : 'jh_st_v1';
+  const sheetKey = listKey==='cl' ? 'companies' : 'startups';
+  if(!store[id]) store[id]={coldMail:false,linkedin:false,referral:false,feedback:false,notes:''};
+  store[id][field]=!store[id][field];
+  LS.set(lsKey, store);
+  await sheetPost({action:'saveOutreach', sheet:sheetKey, id, data:store[id]});
+  renderList(listKey);
+}
+
+function noteOutreach(listKey, id, val) {
+  const store = listKey==='cl' ? clData : stData;
+  const lsKey = listKey==='cl' ? 'jh_cl_v1' : 'jh_st_v1';
+  const sheetKey = listKey==='cl' ? 'companies' : 'startups';
+  if(!store[id]) store[id]={coldMail:false,linkedin:false,referral:false,feedback:false,notes:''};
+  store[id].notes=val;
+  LS.set(lsKey, store);
+  clearTimeout(noteOutreach._t);
+  noteOutreach._t=setTimeout(()=>sheetPost({action:'saveOutreach',sheet:sheetKey,id,data:store[id]}),1200);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER — TRACKER
+// ══════════════════════════════════════════════════════════════
+function render() {
+  const counts={all:entries.length};
+  ['applied','followup','interview','offered','rejected','ghosted'].forEach(k=>{
+    counts[k]=entries.filter(e=>e.status===k).length;
+    const el=document.getElementById('sc-'+k); if(el) el.textContent=counts[k]||0;
+  });
+  document.getElementById('sc-all').textContent=entries.length;
+  ['total','applied','followup','interview','offered','ghosted'].forEach(k=>{
+    const el=document.getElementById('sm-'+k); if(el) el.textContent=k==='total'?entries.length:(counts[k]||0);
+  });
+  let list=entries.filter(e=>{
+    const ok=statusFilter==='all'||e.status===statusFilter;
+    const okS=!searchQ||[e.company,e.role,e.location,e.hrName].some(v=>(v||'').toLowerCase().includes(searchQ));
+    return ok&&okS;
+  });
+  if(currentView==='table') renderTable(list);
+  else renderCards(list);
+}
+
+function renderTable(list) {
+  const tb=document.getElementById('table-body');
+  const em=document.getElementById('table-empty');
+  tb.innerHTML='';
+  if(!list.length){em.classList.remove('hidden');return;} em.classList.add('hidden');
+  list.forEach(e=>{
+    const sm=SM[e.status]||SM.applied, src=SRC[e.source]||{};
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td><div class="company-cell">' +
+        '<div class="company-name">'+e.company+'</div>' +
+        '<div class="company-role">'+(e.role||'<em style="color:var(--muted)">No role</em>')+'</div>' +
+      '</div></td>' +
+      '<td>'+(e.source?'<span class="source-badge src-'+e.source+'">'+src.icon+' '+src.label+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>' +
+      '<td><span class="badge '+sm.cls+'">'+sm.label+'</span></td>' +
+      '<td><div style="font-size:13px;font-weight:600">'+(e.hrName||'—')+'</div>'+(e.hrEmail?'<div style="font-size:11px;color:var(--muted)">'+e.hrEmail+'</div>':'')+'</td>' +
+      '<td style="font-size:13px">'+(e.location||'—')+'</td>' +
+      '<td style="font-family:monospace;font-size:12px;color:var(--muted2)">'+(e.notice||'—')+'</td>' +
+      '<td style="font-family:monospace;font-size:12px;color:var(--muted)">'+(e.dateApplied?fmt(e.dateApplied):'—')+'</td>' +
+      '<td><span class="followup-dot '+(e.followupSent?'dot-yes':'dot-no')+'"></span> '+(e.followupSent?'<span style="font-size:12px;color:var(--green)">Sent</span>':'<span style="font-size:12px;color:var(--muted)">No</span>')+'</td>' +
+      '<td>'+(e.interviewScheduled?'<span style="font-size:12px;color:var(--green);font-weight:700">✓ '+(e.interviewDt?new Date(e.interviewDt).toLocaleDateString('en-IN'):'Scheduled')+'</span>':'<span style="font-size:12px;color:var(--muted)">—</span>')+'</td>' +
+      '<td><div style="display:flex;gap:4px">' +
+        '<button class="icon-btn" onclick="event.stopPropagation();openEdit('+e.id+')" title="Edit">✏️</button>' +
+        '<button class="icon-btn del" onclick="event.stopPropagation();deleteEntry('+e.id+')" title="Delete">🗑</button>' +
+      '</div></td>';
+    tr.addEventListener('click',()=>openDetail(e.id));
+    tb.appendChild(tr);
+  });
+}
+
+function renderCards(list) {
+  const g=document.getElementById('cards-grid');
+  const em=document.getElementById('cards-empty');
+  g.innerHTML='';
+  if(!list.length){em.classList.remove('hidden');return;} em.classList.add('hidden');
+  list.forEach(e=>{
+    const sm=SM[e.status]||SM.applied, src=SRC[e.source]||{};
+    const d=document.createElement('div');
+    d.className=`entry-card status-${e.status}`;
+    d.innerHTML=
+      '<div class="card-top"><div><div class="card-company-name">'+e.company+'</div><div class="card-role">'+(e.role||'No role')+'</div></div><span class="badge '+sm.cls+'">'+sm.label+'</span></div>' +
+      '<div class="card-badges">' +
+        (e.source?'<span class="source-badge src-'+e.source+'">'+src.icon+' '+src.label+'</span>':'') +
+        (e.followupSent?'<span class="badge" style="background:var(--green-bg);color:var(--green)">📨 Followed up</span>':'') +
+        (e.interviewScheduled?'<span class="badge" style="background:var(--green-bg);color:var(--green)">🎙 Interview</span>':'') +
+      '</div>' +
+      '<div class="card-info-row">' +
+        (e.location?'<div class="card-info-item"><span class="icon">📍</span><span>'+e.location+'</span></div>':'') +
+        (e.hrName?'<div class="card-info-item"><span class="icon">👤</span><span>'+e.hrName+(e.hrEmail?' <span style="color:var(--muted);font-size:11px">&lt;'+e.hrEmail+'&gt;</span>':'')+'</span></div>':'') +
+      '</div>' +
+      '<div class="card-footer-row">' +
+        '<div class="card-date">'+(e.dateApplied?fmt(e.dateApplied):'No date')+'</div>' +
+        '<div class="card-actions">' +
+          '<button class="icon-btn" onclick="event.stopPropagation();openEdit('+e.id+')">✏️</button>' +
+          '<button class="icon-btn del" onclick="event.stopPropagation();deleteEntry('+e.id+')">🗑</button>' +
+        '</div>' +
+      '</div>';
+    d.addEventListener('click',()=>openDetail(e.id));
+    g.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER — COMPANY LISTS
+// ══════════════════════════════════════════════════════════════
+function renderList(key) {
+  const isCL = key==='cl';
+  const src = isCL ? CM : STARTUPS_LIST;
+  const store = isCL ? clData : stData;
+
+  const q = (document.getElementById(key+'-search')?.value||'').toLowerCase();
+  const contacted = document.getElementById(key+'-contacted')?.value||'all';
+  const tier = isCL ? (parseInt(document.getElementById('cl-tier')?.value)||0) : 0;
+  const city = !isCL ? (document.getElementById('st-city')?.value||'all') : 'all';
+
+  const filtered = src.filter(c=>{
+    if(q && !c.n.toLowerCase().includes(q) && !c.s.toLowerCase().includes(q)) return false;
+    if(tier>0 && c.t!==tier) return false;
+    if(city!=='all' && !c.ci.includes(city)) return false;
+    const s=store[c.id]||{};
+    if(contacted==='cold') return s.coldMail;
+    if(contacted==='linkedin') return s.linkedin;
+    if(contacted==='referral') return s.referral;
+    if(contacted==='feedback') return s.feedback;
+    if(contacted==='any') return s.coldMail||s.linkedin||s.referral||s.feedback;
+    if(contacted==='none') return !s.coldMail&&!s.linkedin&&!s.referral&&!s.feedback;
+    return true;
+  });
+
+  // Update stats
+  const totC=src.filter(c=>(store[c.id]||{}).coldMail).length;
+  const totL=src.filter(c=>(store[c.id]||{}).linkedin).length;
+  const totR=src.filter(c=>(store[c.id]||{}).referral).length;
+  const totF=src.filter(c=>(store[c.id]||{}).feedback).length;
+  document.getElementById(key+'-stat-cold').textContent=totC;
+  document.getElementById(key+'-stat-li').textContent=totL;
+  document.getElementById(key+'-stat-ref').textContent=totR;
+  document.getElementById(key+'-stat-fb').textContent=totF;
+  if(!isCL) document.getElementById('st-stat-total').textContent=STARTUPS_LIST.length;
+  document.getElementById(key+'-count').textContent=`${filtered.length}${isCL?' / 800':''}`;
+
+  const tb=document.getElementById(key+'-tbody');
+  const em=document.getElementById(key+'-empty');
+  tb.innerHTML='';
+  if(!filtered.length){em.classList.remove('hidden');return;} em.classList.add('hidden');
+
+  filtered.forEach(c=>{
+    const s=store[c.id]||{coldMail:false,linkedin:false,referral:false,feedback:false,notes:''};
+    const isExtra=c.id>=9000;
+    const tr=document.createElement('tr');
+
+    // #
+    const td0=document.createElement('td');
+    td0.textContent=isExtra?'★':c.id;
+    td0.style.cssText='font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted);text-align:center';
+    tr.appendChild(td0);
+
+    // Company name
+    const td1=document.createElement('td');
+    const nameDiv=document.createElement('div');
+    nameDiv.textContent=c.n;
+    nameDiv.style.cssText='font-weight:700;font-size:13px';
+    td1.appendChild(nameDiv);
+    if(isExtra){
+      const badge=document.createElement('div');
+      badge.textContent='curated';
+      badge.style.cssText='font-size:10px;color:#059669';
+      td1.appendChild(badge);
+    }
+    tr.appendChild(td1);
+
+    // Cities
+    const td2=document.createElement('td');
+    td2.textContent=c.ci;
+    td2.style.cssText='font-size:12px;color:var(--muted2)';
+    tr.appendChild(td2);
+
+    // Sector
+    const td3=document.createElement('td');
+    const span=document.createElement('span');
+    span.textContent=c.s;
+    span.style.cssText='font-size:11px;background:rgba(0,0,0,.05);color:var(--muted2);padding:2px 7px;border-radius:8px;white-space:nowrap;display:inline-block';
+    td3.appendChild(span);
+    tr.appendChild(td3);
+
+    // Toggle buttons
+    [['coldMail','✉️'],['linkedin','💼'],['referral','👥'],['feedback','💬']].forEach(([field,icon])=>{
+      const td=document.createElement('td');
+      td.style.textAlign='center';
+      const btn=document.createElement('button');
+      btn.textContent=icon;
+      btn.className='outreach-btn'+(s[field]?'':' off');
+      btn.onclick=()=>toggleOutreach(key,c.id,field);
+      td.appendChild(btn);
+      tr.appendChild(td);
+    });
+
+    // Notes
+    const td8=document.createElement('td');
+    const inp=document.createElement('input');
+    inp.type='text';
+    inp.value=s.notes||'';
+    inp.placeholder='Note...';
+    inp.style.cssText='border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;background:var(--surface2);outline:none;width:100%;max-width:200px';
+    inp.onchange=()=>noteOutreach(key,c.id,inp.value);
+    td8.appendChild(inp);
+    tr.appendChild(td8);
+
+    tb.appendChild(tr);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  EXPORT / BACKUP
+// ══════════════════════════════════════════════════════════════
+function exportAll() { openOverlay('modal-export'); }
+
+function doExport(type, format) {
+  if(format==='json') {
+    const data=JSON.stringify({entries,clData,stData,exportedAt:new Date().toISOString()},null,2);
+    dlFile('jobhunt_backup_'+Date.now()+'.json', data, 'application/json');
+    toast('JSON backup downloaded!','💾');
+  } else {
+    let rows=[], filename='';
+    if(type==='tracker') {
+      const keys=['id','company','source','status','role','location','notice','dateApplied','hrName','hrEmail','hrLinkedin','hrPhone','followupSent','followupDate','followupMethod','interviewScheduled','interviewDt','interviewRound','notes'];
+      rows=[keys, ...entries.map(e=>keys.map(k=>e[k]??''))];
+      filename='job_tracker';
+    } else if(type==='companies') {
+      rows=[['id','company','cities','sector','coldMail','linkedin','referral','feedback','notes'],
+        ...CM.filter(c=>{const s=clData[c.id]||{};return s.coldMail||s.linkedin||s.referral||s.feedback||s.notes;})
+          .map(c=>{const s=clData[c.id]||{};return[c.id,c.n,c.ci,c.s,s.coldMail?'Yes':'',s.linkedin?'Yes':'',s.referral?'Yes':'',s.feedback?'Yes':'',s.notes||''];})];
+      if(rows.length<=1){toast('No outreach data to export yet','ℹ️');return;}
+      filename='companies_outreach';
+    } else {
+      rows=[['id','company','cities','sector','coldMail','linkedin','referral','feedback','notes'],
+        ...STARTUPS_LIST.filter(c=>{const s=stData[c.id]||{};return s.coldMail||s.linkedin||s.referral||s.feedback||s.notes;})
+          .map(c=>{const s=stData[c.id]||{};return[c.id,c.n,c.ci,c.s,s.coldMail?'Yes':'',s.linkedin?'Yes':'',s.referral?'Yes':'',s.feedback?'Yes':'',s.notes||''];})];
+      if(rows.length<=1){toast('No outreach data to export yet','ℹ️');return;}
+      filename='startups_outreach';
+    }
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    dlFile(filename+'_'+new Date().toISOString().split('T')[0]+'.csv', csv, 'text/csv');
+    toast('CSV downloaded! Open in Excel ✅','📊');
+  }
+  closeOverlay('modal-export');
+}
+
+function exportList(key) {
+  const isCL=key==='cl';
+  const src=isCL?CM:STARTUPS_LIST;
+  const store=isCL?clData:stData;
+  const rows=[['id','company','cities','sector','coldMail','linkedin','referral','feedback','notes'],
+    ...src.filter(c=>{const s=store[c.id]||{};return s.coldMail||s.linkedin||s.referral||s.feedback||s.notes;})
+      .map(c=>{const s=store[c.id]||{};return[c.id,c.n,c.ci,c.s,s.coldMail?'Yes':'',s.linkedin?'Yes':'',s.referral?'Yes':'',s.feedback?'Yes':'',s.notes||''];})];
+  if(rows.length<=1){toast('Mark some companies first!','ℹ️');return;}
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  dlFile((isCL?'companies':'startups')+'_outreach_'+Date.now()+'.csv',csv,'text/csv');
+  toast('Exported! Open in Excel ✅','📊');
+}
+
+function dlFile(name,data,type) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type}));
+  a.download=name; a.click();
+}
+
+function backupJSON() { doExport('all','json'); }
+function restoreJSON(input) {
+  const file=input.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try {
+      const d=JSON.parse(e.target.result);
+      if(d.entries){entries=d.entries;LS.set('jh_pro_v1',entries);}
+      if(d.clData){clData=d.clData;LS.set('jh_cl_v1',clData);}
+      if(d.stData){stData=d.stData;LS.set('jh_st_v1',stData);}
+      render();renderList('cl');renderList('st');
+      toast('Data restored successfully!','✅');
+    } catch { toast('Invalid JSON file','❌'); }
+  };
+  r.readAsText(file);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CONFIG / APPS SCRIPT
+// ══════════════════════════════════════════════════════════════
+const APPS_SCRIPT_CODE = `// JOB HUNT PRO — Google Apps Script
+// Extensions > Apps Script > paste this > Save > Deploy > Web App
+const SHT_TRACKER='JobTracker', SHT_CL='CompanyOutreach', SHT_ST='StartupOutreach';
+const HDRS_T=['id','company','source','status','role','location','notice','dateApplied','hrName','hrEmail','hrLinkedin','hrPhone','callerNumber','callDate','callSummary','referredBy','referralDate','followupSent','followupDate','followupMethod','followupNote','interviewScheduled','interviewDt','interviewRound','interviewMode','interviewLink','notes','updatedAt'];
+const HDRS_O=['companyId','coldMail','linkedin','referral','feedback','notes','updatedAt'];
+function doGet(e){return handle(e);}
+function doPost(e){return handle(e);}
+function handle(e){
+  const b=e.postData?JSON.parse(e.postData.contents||'{}'):{};
+  const a=e.parameter.action||b.action;
+  try{
+    let r;
+    if(a==='getAll') r=getAll();
+    else if(a==='saveEntry') r=saveEnt(b.entry);
+    else if(a==='deleteEntry') r=delEnt(b.id);
+    else if(a==='saveOutreach') r=saveOut(b.sheet,b.id,b.data);
+    else r={error:'Unknown: '+a};
+    return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+  }catch(e){return ContentService.createTextOutput(JSON.stringify({error:e.message})).setMimeType(ContentService.MimeType.JSON);}
+}
+function ss(){return SpreadsheetApp.getActiveSpreadsheet();}
+function sheet(nm,hdrs){let s=ss().getSheetByName(nm);if(!s){s=ss().insertSheet(nm);s.appendRow(hdrs);s.setFrozenRows(1);s.getRange(1,1,1,hdrs.length).setBackground('#1a1814').setFontColor('#fff').setFontWeight('bold');}return s;}
+function getAll(){
+  const s=sheet(SHT_TRACKER,HDRS_T), rows=s.getDataRange().getValues();
+  if(rows.length<=1) return{entries:[],outreach:{},startupOutreach:{}};
+  const h=rows[0];
+  return{entries:rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]);o.followupSent=o.followupSent===true||o.followupSent==='TRUE';o.interviewScheduled=o.interviewScheduled===true||o.interviewScheduled==='TRUE';return o;}),outreach:getOut('companies').data,startupOutreach:getOut('startups').data};
+}
+function saveEnt(e){
+  const s=sheet(SHT_TRACKER,HDRS_T), rows=s.getDataRange().getValues();
+  const row=HDRS_T.map(k=>e[k]===undefined?'':e[k]);
+  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===String(e.id)){s.getRange(i+1,1,1,row.length).setValues([row]);return{ok:true};}
+  s.appendRow(row);return{ok:true};
+}
+function delEnt(id){
+  const s=sheet(SHT_TRACKER,HDRS_T), rows=s.getDataRange().getValues();
+  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===String(id)){s.deleteRow(i+1);return{ok:true};}
+  return{ok:false};
+}
+function saveOut(key,id,data){
+  const nm=key==='startups'?SHT_ST:SHT_CL;
+  const s=sheet(nm,HDRS_O), rows=s.getDataRange().getValues();
+  const row=[id,data.coldMail||false,data.linkedin||false,data.referral||false,data.feedback||false,data.notes||'',new Date().toISOString()];
+  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===String(id)){s.getRange(i+1,1,1,row.length).setValues([row]);return{ok:true};}
+  s.appendRow(row);return{ok:true};
+}
+function getOut(key){
+  const nm=key==='startups'?SHT_ST:SHT_CL;
+  const s=sheet(nm,HDRS_O), rows=s.getDataRange().getValues();
+  if(rows.length<=1) return{data:{}};
+  const d={};
+  rows.slice(1).forEach(r=>{d[String(r[0])]={coldMail:r[1]===true||r[1]==='TRUE',linkedin:r[2]===true||r[2]==='TRUE',referral:r[3]===true||r[3]==='TRUE',feedback:r[4]===true||r[4]==='TRUE',notes:r[5]||''};});
+  return{data:d};
+}`;
+
+function openConfig() {
+  if(SHEET_URL) {
+    document.getElementById('sheets-url').value = SHEET_URL;
+    // Derive sheet URL from script URL (strip /exec, add /edit)
+    const sheetLink = SHEET_URL.replace(/\/macros\/s\/[^/]+\/exec.*/, '');
+    const shareEl = document.getElementById('share-url-display');
+    if(shareEl) shareEl.value = sheetLink ? 'Open your Sheet → Share → copy link' : 'Connect Sheets first';
+  }
+  document.getElementById('script-display').value = APPS_SCRIPT_CODE;
+  openOverlay('modal-config');
+}
+
+function copyShareLink() {
+  if(!SHEET_URL) { toast('Connect Google Sheets first!', '⚠️'); return; }
+  const msg = 'Go to your Google Sheet → Share → Change to anyone with link → Viewer → Copy Link';
+  navigator.clipboard.writeText(msg).catch(()=>{});
+  toast('Reminder copied! Go to your Sheet → Share → Viewer → Copy link', '📋');
+}
+
+function copyScript() {
+  navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(()=>toast('Script copied! Paste into Apps Script editor.','📋'));
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TABS / VIEWS / FILTERS
+// ══════════════════════════════════════════════════════════════
+function switchTab(tab, el) {
+  currentTab=tab;
+  document.getElementById('tracker-view').classList.toggle('hidden',tab!=='tracker');
+  document.getElementById('companies-view').classList.toggle('hidden',tab!=='companies');
+  document.getElementById('startups-view').classList.toggle('hidden',tab!=='startups');
+  document.getElementById('view-toggle-wrap').style.display=tab==='tracker'?'':'none';
+  ['nav-tracker','nav-800','nav-startups'].forEach(id=>document.getElementById(id)?.classList.remove('active'));
+  document.getElementById(tab==='tracker'?'nav-tracker':tab==='companies'?'nav-800':'nav-startups')?.classList.add('active');
+  if(tab==='companies') renderList('cl');
+  if(tab==='startups') renderList('st');
+}
+
+function setSideFilter(s) {
+  statusFilter=s; render();
+  ['applied','followup','interview','offered','rejected','ghosted'].forEach(k=>{
+    document.getElementById('nav-'+k)?.classList.toggle('active',s===k);
+  });
+  document.getElementById('nav-tracker')?.classList.toggle('active',s==='all');
+}
+
+function onSearch(v){searchQ=v.toLowerCase();render();}
+function setView(v){
+  currentView=v;
+  document.getElementById('view-table').classList.toggle('hidden',v!=='table');
+  document.getElementById('view-card').classList.toggle('hidden',v!=='card');
+  document.getElementById('vb-table').classList.toggle('active',v==='table');
+  document.getElementById('vb-card').classList.toggle('active',v==='card');
+  render();
+}
+
+function fmt(d){return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function toast(msg,icon='✅'){const t=document.getElementById('toast');t.innerHTML=`<span>${icon}</span> ${msg}`;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+if(SHEET_URL) loadFromSheets(); else setSyncStatus('local','Local Mode — Setup Sheets ↑');
+render();
+renderList('cl');
+renderList('st');
+</script>
+</body>
+</html>
